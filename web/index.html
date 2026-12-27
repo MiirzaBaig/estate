@@ -10,21 +10,21 @@
   :root {
     --bg: #f6f1e7; --card: #fffdf8; --line: #e4d9c4; --soft: #f1e9da;
     --ink: #2a2723; --mute: #7a7163;
-    --palm: #1f5a43; --brass: #a97c37; --terra: #a8503a;
+    --palm: #1f5a43; --brass: #a97c37; --terra: #a8503a; --missing: #7a3a2a;
     --win: #fffdf8; --wall: #e9dcc3; --wallline: #c9ad7d; --c-win: #dfe7df;
     --shadow: 0 1px 2px rgba(60,45,20,.05), 0 6px 20px rgba(60,45,20,.06);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
       --bg: #1b1916; --card: #24211d; --line: #3a342b; --soft: #2c2823;
-      --ink: #efe8dc; --mute: #a99f8d; --palm: #7cc4a0; --brass: #d6ad66; --terra: #e58f72;
+      --ink: #efe8dc; --mute: #a99f8d; --palm: #7cc4a0; --brass: #d6ad66; --terra: #e58f72; --missing: #c4705a;
       --win: #2c2823; --wall: #3a342b; --wallline: #7d6640; --c-win: #34403a;
       --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.3);
     }
   }
   :root[data-theme="dark"] {
     --bg: #1b1916; --card: #24211d; --line: #3a342b; --soft: #2c2823;
-    --ink: #efe8dc; --mute: #a99f8d; --palm: #7cc4a0; --brass: #d6ad66; --terra: #e58f72;
+    --ink: #efe8dc; --mute: #a99f8d; --palm: #7cc4a0; --brass: #d6ad66; --terra: #e58f72; --missing: #c4705a;
     --win: #2c2823; --wall: #3a342b; --wallline: #7d6640; --c-win: #34403a;
     --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.3);
   }
@@ -173,6 +173,178 @@
   .foot { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--mute); font-size: 13px; margin-top: 30px; }
   .foot svg { width: 26px; height: 26px; }
   .err { color: var(--terra); }
+
+  /* inspections and other forms */
+  .recs { margin-top: 16px; padding: 18px 20px; }
+  .recs > header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 0 0 12px; border-bottom: 1px solid var(--line); }
+  .recs > header svg { width: 22px; height: 22px; flex: none; }
+  .recs h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .recs .newbtns { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+  .newbtn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 13px; font-weight: 500; border: 1px solid var(--palm);
+    color: var(--palm); background: transparent; border-radius: 99px; padding: 5px 14px 5px 6px; cursor: pointer; text-transform: lowercase;
+    transition: background .2s, color .2s, transform .15s; }
+  .newbtn i { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--palm); color: var(--card);
+    font-style: normal; font-size: 15px; line-height: 1; transition: transform .35s cubic-bezier(.3,1.4,.5,1), background .2s, color .2s; }
+  .newbtn:hover { background: var(--palm); color: var(--card); }
+  .newbtn:hover i { transform: rotate(90deg); background: var(--card); color: var(--palm); }
+  .newbtn:active { transform: scale(.97); }
+  .empty { color: var(--mute); font-size: 13.5px; margin: 12px 0 0; }
+  .reclist { list-style: none; margin: 0; padding: 0; }
+  .recrow { width: 100%; display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 12px; align-items: center; text-align: left;
+    background: none; border: 0; border-bottom: 1px solid var(--line); padding: 11px 6px; font: inherit; color: var(--ink); cursor: pointer;
+    text-transform: lowercase; border-radius: 8px; transition: background .2s; }
+  .recrow:hover, .recrow.on { background: var(--soft); }
+  .recrow.flash { animation: flash 1.8s ease; }
+  .recrow time { color: var(--mute); font-size: 13px; }
+  .badge { font-size: 12px; border-radius: 99px; padding: 2px 9px; border: 1px solid var(--line); color: var(--mute); white-space: nowrap; }
+  .badge.signing { color: var(--brass); border-color: var(--brass); }
+  .badge.signed { color: var(--palm); border-color: var(--palm); }
+
+  .ed { position: relative; margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; padding: 18px; background: var(--bg); }
+  .ed.fresh { animation: edIn .45s cubic-bezier(.2,.8,.2,1) both; }
+  .edhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .edhead b { font-size: 16px; }
+  .edhead .x { margin-left: auto; }
+  .x { border: 1px solid var(--line); background: var(--soft); color: var(--mute); border-radius: 99px; padding: 3px 12px; font: inherit; font-size: 12.5px; cursor: pointer; text-transform: lowercase; transition: border-color .2s, color .2s; }
+  .x:hover { border-color: var(--palm); color: var(--palm); }
+  .about { color: var(--mute); font-size: 13.5px; margin: 6px 0 14px; }
+
+  /* progress: how many rooms have a condition */
+  .bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 14px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); margin: 0 0 16px; }
+  .ring { width: 38px; height: 38px; transform: rotate(-90deg); flex: none; }
+  .ring circle { fill: none; stroke-width: 4; }
+  .ring .track { stroke: var(--line); }
+  .ring .val { stroke: var(--palm); stroke-linecap: round; transition: stroke-dashoffset .6s cubic-bezier(.2,.8,.2,1); }
+  .bar b { font-size: 14px; font-weight: 600; }
+  .bar small { color: var(--mute); font-size: 12.5px; }
+  .tally { display: flex; gap: 6px; margin-left: auto; flex-wrap: wrap; }
+  .tally span { font-size: 12px; padding: 2px 10px; border-radius: 99px; background: var(--soft); color: var(--mute); transition: background .35s, color .35s; }
+  .tally span.has { color: var(--card); }
+  .tally .t-good.has { background: var(--palm); } .tally .t-worn.has { background: var(--brass); }
+  .tally .t-damaged.has { background: var(--terra); } .tally .t-missing.has { background: var(--missing); }
+
+  .fields { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 820px) { .fields { grid-template-columns: repeat(3, minmax(0, 1fr)); } .fields .wide { grid-column: 1 / -1; } }
+  .fld { display: grid; gap: 7px; font-size: 13px; color: var(--mute); align-content: start; }
+  .fld input, .room input, .sig input { font: inherit; font-size: 14.5px; color: var(--ink); background: var(--card); border: 1px solid var(--line);
+    border-radius: 10px; padding: 8px 11px; text-transform: none; transition: border-color .2s, box-shadow .2s; min-width: 0; }
+  .fld input:focus, .room input:focus, .sig input:focus { outline: none; border-color: var(--palm); box-shadow: 0 0 0 3px rgba(31, 90, 67, .14); }
+
+  /* sliding selector: one coloured pill glides to the chosen option */
+  .segx { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); background: var(--soft);
+    border: 1px solid var(--line); border-radius: 99px; padding: 3px; min-width: 0; }
+  .segx .glider { position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc((100% - 6px) / var(--n)); border-radius: 99px;
+    background: var(--palm); box-shadow: 0 2px 8px rgba(40, 30, 10, .16);
+    transform: translateX(calc(var(--i) * 100%)); transition: transform .42s cubic-bezier(.3,1.25,.5,1), background .3s, opacity .25s; }
+  .segx[data-i="-1"] .glider { opacity: 0; transform: translateX(0) scale(.6); }
+  .segx[data-c="worn"] .glider { background: var(--brass); }
+  .segx[data-c="damaged"] .glider { background: var(--terra); }
+  .segx[data-c="missing"] .glider { background: var(--missing); }
+  .segx button { position: relative; z-index: 1; font: inherit; font-size: 13px; border: 0; background: none; color: var(--mute); padding: 6px 6px;
+    border-radius: 99px; cursor: pointer; text-transform: lowercase; transition: color .25s; white-space: nowrap; }
+  .segx button:hover { color: var(--ink); }
+  .segx button.on { color: var(--card); font-weight: 600; }
+
+  /* rooms: one tidy line each */
+  .rooms { display: grid; gap: 10px; }
+  .room { position: relative; display: grid; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+    transition: border-color .25s, box-shadow .25s; transform-origin: top center; }
+  .room:focus-within, .room:hover { border-color: rgba(169, 124, 55, .55); box-shadow: 0 6px 18px rgba(60, 45, 20, .07); }
+  @media (min-width: 820px) { .room { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr) minmax(0, 1.45fr) auto; align-items: center; } }
+  .room.enter { animation: roomIn .45s cubic-bezier(.2,.8,.2,1) both; }
+  .rhead { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .rdot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); flex: none; transition: background .35s; }
+  .rdot.c-good { background: var(--palm); } .rdot.c-worn { background: var(--brass); }
+  .rdot.c-damaged { background: var(--terra); } .rdot.c-missing { background: var(--missing); }
+  .rdot.pop { animation: popin .4s cubic-bezier(.3,1.5,.5,1); }
+  .room .rname { width: 100%; font-weight: 600; border-color: transparent; background: transparent; padding: 7px 8px; }
+  .room .rname:hover { border-color: var(--line); }
+  .room .rname:focus { background: var(--card); }
+  .room .rname::placeholder { font-weight: 400; }
+  .ractions { display: flex; align-items: center; gap: 6px; justify-content: flex-end; }
+  .iconbtn { position: relative; width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--mute);
+    display: grid; place-items: center; cursor: pointer; transition: color .2s, border-color .2s, transform .15s, background .2s; }
+  .iconbtn:hover { color: var(--palm); border-color: var(--palm); }
+  .iconbtn.del:hover { color: var(--terra); border-color: var(--terra); }
+  .iconbtn:active { transform: scale(.92); }
+  .iconbtn svg { width: 18px; height: 18px; }
+  .iconbtn .cnt { position: absolute; top: -7px; right: -7px; min-width: 18px; height: 18px; border-radius: 99px; background: var(--palm); color: var(--card);
+    font-size: 10.5px; font-weight: 600; display: grid; place-items: center; padding: 0 5px; animation: popin .35s cubic-bezier(.3,1.5,.5,1); }
+  .photos { display: flex; gap: 8px; flex-wrap: wrap; grid-column: 1 / -1; }
+  .thumb { position: relative; width: 68px; height: 68px; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+  .thumb.new { animation: popin .45s cubic-bezier(.3,1.4,.5,1) both; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .35s; }
+  .thumb:hover img { transform: scale(1.08); }
+  .thumb button { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; border: 0; background: rgba(0,0,0,.55);
+    color: #fff; cursor: pointer; font-size: 12px; line-height: 20px; padding: 0; opacity: 0; transition: opacity .2s; }
+  .thumb:hover button, .thumb button:focus-visible { opacity: 1; }
+  .addroom { width: 100%; border: 1.5px dashed var(--wallline); background: transparent; color: var(--mute); border-radius: 12px; padding: 11px;
+    font: inherit; font-size: 13.5px; cursor: pointer; text-transform: lowercase; display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: border-color .2s, color .2s, background .2s; margin-top: 10px; }
+  .addroom:hover { border-color: var(--palm); color: var(--palm); background: var(--card); }
+
+  /* buttons and messages */
+  .edfoot { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; }
+  .primary { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 14px; font-weight: 600; border: 0; background: var(--palm);
+    color: var(--card); border-radius: 11px; padding: 9px 18px; cursor: pointer; text-transform: lowercase; transition: filter .2s, transform .15s, box-shadow .2s; }
+  .primary:hover { filter: brightness(1.08); box-shadow: 0 6px 16px rgba(31, 90, 67, .25); }
+  .primary:active { transform: scale(.97); }
+  .primary:disabled { cursor: default; }
+  .primary .spin { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+  .primary .tick { width: 16px; height: 16px; }
+  .primary .tick path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .45s ease forwards .05s; }
+  .msg { font-size: 13px; color: var(--mute); transition: color .2s; }
+  .msg.bad { color: var(--terra); animation: nudge .35s; }
+
+  /* signing */
+  .sigs { display: grid; gap: 14px; margin-top: 20px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 820px) { .sigs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .sig { position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--card); display: grid; gap: 10px; }
+  .sig b { font-size: 13.5px; }
+  .padwrap, .sigimg { position: relative; }
+  .padwrap canvas { display: block; width: 100%; height: 120px; background: #fffdf8; border: 1px solid var(--line); border-radius: 10px; touch-action: none; cursor: crosshair; }
+  .padwrap .hint { position: absolute; left: 14px; top: 12px; font-size: 12px; color: #a99f8d; pointer-events: none; transition: opacity .3s; }
+  .padwrap.drawn .hint { opacity: 0; }
+  .sigimg img { display: block; width: 100%; height: 120px; object-fit: contain; background: #fffdf8; border-radius: 10px; border: 1px solid var(--line); }
+  .sig .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .sig .row input { flex: 1 1 160px; }
+  .done { color: var(--palm); font-size: 13px; }
+  .stamp { position: absolute; right: 10px; top: 50%; width: 70px; height: 70px; margin-top: -35px; transform: rotate(-12deg); opacity: .92; pointer-events: none; }
+  .stamp.now { animation: stamp .6s cubic-bezier(.3,1.5,.5,1) both; }
+
+  /* the seal once everyone has signed */
+  .sealed { display: flex; align-items: center; gap: 16px; margin-top: 18px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); }
+  .sealed svg { width: 84px; height: 84px; flex: none; transform: rotate(-8deg); }
+  .sealed.now svg { animation: stamp .7s cubic-bezier(.3,1.5,.5,1) both; }
+  .sealed.now { animation: glowline 1.6s ease .25s; }
+  .sealed b { display: block; font-size: 15px; color: var(--palm); }
+  .sealed p { margin: 2px 0 0; color: var(--mute); font-size: 13.5px; }
+  .sealed.bad b { color: var(--terra); }
+  .lockline { display: flex; align-items: center; gap: 8px; color: var(--brass); font-size: 13px; margin-top: 14px; }
+
+  /* what got worse since the move in */
+  .cmp { margin-top: 18px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 14px; }
+  .cmp > b { display: block; margin-bottom: 8px; }
+  .cmp ul { list-style: none; margin: 0; padding: 0; }
+  .chg { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 7px 0; border-bottom: 1px solid var(--line); animation: up .4s ease both; }
+  .chg:last-child { border-bottom: 0; }
+  .chg strong { font-weight: 600; min-width: 110px; }
+  .chg svg { width: 18px; height: 10px; color: var(--mute); }
+  .cmp .msg { margin: 8px 0 0; }
+  .view { display: grid; gap: 6px; margin: 4px 0 14px; font-size: 14px; }
+  .view div { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 10px; }
+  .view span { color: var(--mute); }
+  .pill2 { font-size: 12px; border-radius: 99px; padding: 2px 10px; color: var(--card); background: var(--palm); }
+  .pill2.c-worn { background: var(--brass); } .pill2.c-damaged { background: var(--terra); } .pill2.c-missing { background: var(--missing); }
+
+  @keyframes edIn { from { opacity: 0; transform: translateY(-8px) scale(.99); } }
+  @keyframes roomIn { from { opacity: 0; transform: translateY(-10px) scale(.98); } }
+  @keyframes popin { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+  @keyframes stamp { 0% { opacity: 0; transform: scale(2.6) rotate(-35deg); } 55% { opacity: 1; transform: scale(.9) rotate(-6deg); } 100% { opacity: .92; transform: scale(1) rotate(-12deg); } }
+  @keyframes glowline { 0% { box-shadow: 0 0 0 0 rgba(169, 124, 55, .45); } 100% { box-shadow: 0 0 0 14px rgba(169, 124, 55, 0); } }
+  @keyframes flash { 0%, 35% { background: rgba(169, 124, 55, .2); } 100% { background: transparent; } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes nudge { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
   .made { text-align: center; color: var(--mute); font-size: 12.5px; margin-top: 8px; }
   .made a { color: var(--palm); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color .15s; }
   .made a:hover, .made a:focus-visible { border-bottom-color: var(--palm); outline: none; }
@@ -393,17 +565,36 @@
   // one word on top of the repairs card: the single payer, or "Split" when two people share it
   const payer = rows => { const who = [...new Set(rows.slice(0, 2).map(r => r.who))]; return who.length > 1 ? "split between two" : who[0]; };
 
+  // what happened to this flat, with a marker for the chosen day
+  function storyHtml(r, animate) {
+    const s = r.simple;
+    const items = [...s.story];
+    const at = items.findIndex(i => i.date > r.date);
+    const now = { now: true, nice: niceDate(r.date), text: "the day you picked" };
+    at === -1 ? items.push(now) : items.splice(at, 0, now);
+    return `<h2 class="serif">what happened to this flat</h2>
+      <p class="sub">${s.story.length ? "in date order. faded lines happened after the day you picked." : "for this flat i only have the spreadsheets, so there are no dates to show."}</p>
+      ${s.story.length ? `<section class="card"><ol class="story">${items.map((i, k) => `
+        <li class="${i.now ? "now" : i.future ? "future" : ""} ${animate ? "in" : ""}" style="animation-delay:${.03 * k}s">
+          <time>${esc(i.nice)}</time><span class="pt"></span>
+          <span class="txt">${esc(i.text)}${i.sources ? `<small>${esc(i.sources.join(" · "))}</small>` : ""}</span>
+        </li>`).join("")}</ol></section>` : ""}`;
+  }
+  async function refreshStory() {
+    try {
+      const j = await api(`/api/ask?unit=${encodeURIComponent(flat)}&date=${day}`);
+      const box = $("#storybox"); if (box) box.innerHTML = storyHtml(j, false);
+    } catch (e) {}
+  }
+
+  let lastLived = "";
   function render(r) {
     const s = r.simple, u = r.unit;
+    lastLived = s.lived.name && !/nobody|not known/.test(s.lived.name) ? s.lived.name : "";
     SRC = { owner: s.owner.sources, lived: s.lived.sources, repairs: s.repairs.sources };
     openKey = null;
     const title = u.brochure ? `flat ${u.brochure.split("-")[1]} in building ${u.building.toLowerCase()}` : `building ${u.building.toLowerCase()}, door ${u.door.split("/")[1]}`;
     const nice = iso => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-    // the story, with a marker for the chosen day
-    const items = [...s.story];
-    const at = items.findIndex(i => i.date > r.date);
-    const now = { now: true, nice: nice(r.date), text: "the day you picked" };
-    at === -1 ? items.push(now) : items.splice(at, 0, now);
     $("#out").innerHTML = `
       <h2 class="serif">${esc(title)}</h2>
       <p class="sub">door ${esc(u.door)} · ${u.area} m² · on ${nice(r.date)}</p>
@@ -424,13 +615,8 @@
           <h3>watch out</h3><span class="count">${s.watch.length} ${s.watch.length === 1 ? "thing" : "things"} to check</span></header>
         <ol>${s.watch.map((w, i) => `<li><span class="n">${i + 1}</span><div><b>${esc(w.title)}</b><p>${esc(w.text)}</p></div></li>`).join("")}</ol>
       </section>` : ""}
-      <h2 class="serif">what happened to this flat</h2>
-      <p class="sub">${s.story.length ? "in date order. faded lines happened after the day you picked." : "for this flat i only have the spreadsheets, so there are no dates to show."}</p>
-      ${s.story.length ? `<section class="card"><ol class="story">${items.map((i, k) => `
-        <li class="${i.now ? "now" : i.future ? "future" : ""} in" style="animation-delay:${.03 * k}s">
-          <time>${esc(i.nice)}</time><span class="pt"></span>
-          <span class="txt">${esc(i.text)}${i.sources ? `<small>${esc(i.sources.join(" · "))}</small>` : ""}</span>
-        </li>`).join("")}</ol></section>` : ""}
+      <div id="recs"></div>
+      <div id="storybox">${storyHtml(r, true)}</div>
       <p class="foot"><svg viewBox="-12 -12 24 24"><polygon fill="none" stroke="var(--brass)" stroke-width="1.2" points="${star(10, 6.2)}"/></svg>
         ${r.quotes.found} of ${r.quotes.total} quotes checked against Saleh's original files</p>`;
   }
@@ -444,9 +630,332 @@
       if (me !== seq) return;
       if (j.error) { $("#out").innerHTML = `<p class="err">${esc(j.error)}</p>`; return; }
       render(j);
+      if (lastFlat !== flat) { editing = null; lastFlat = flat; }
+      loadRecords({ animate: true });
       if (qs.get("src") && !load.done) { load.done = true; showSources(qs.get("src")); }  // ?src=owner opens a panel, handy for screenshots
     } catch (e) { $("#out").innerHTML = `<p class="err">can't reach the server. is <code>python3 web.py</code> still running?</p>`; }
   }
+
+
+  // ---------- inspections and other forms. the page builds each form from its file in forms/.
+  let FORMS = {}, RECS = [], editing = null, lastFlat = null, flashId = null, fx = {};
+  const STATE = { draft: "not signed yet", signing: "signed by one side", signed: "signed and locked" };
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const niceDate = iso => iso ? new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+  const CLIP = `<svg viewBox="0 0 24 24" fill="none" stroke="var(--palm)" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4 V3 H15 V4 M8.5 10 H15.5 M8.5 13.5 H15.5 M8.5 17 H12.5" stroke-linecap="round"/></svg>`;
+  const LOCK = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11 V8 a4 4 0 0 1 8 0 V11"/></svg>`;
+  const CAM = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5 H8 L9.6 6 H14.4 L16 8.5 H20 V19 H4 Z"/><circle cx="12" cy="13.5" r="3.3"/></svg>`;
+  const BIN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7 H19 M10 7 V5 H14 V7 M7 7 L8 20 H16 L17 7 M10.5 11 V16.5 M13.5 11 V16.5"/></svg>`;
+  const ARROWR = `<svg viewBox="0 0 18 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5 H16 M12 1 L16 5 L12 9"/></svg>`;
+  const TICK = `<svg class="tick" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="M3 8.5 L6.5 12 L13 4.5"/></svg>`;
+
+  // the brass seal: an 8 point star with a ring, stamped when someone signs
+  const seal = (word, big) => `<svg viewBox="-50 -50 100 100" aria-hidden="true">
+    <polygon points="${star(47, 39)}" fill="none" stroke="var(--brass)" stroke-width="2.6" stroke-linejoin="round"/>
+    <circle r="31" fill="none" stroke="var(--brass)" stroke-width="1.6"/>
+    <circle r="26" fill="none" stroke="var(--brass)" stroke-width=".9" stroke-dasharray="1.5 3"/>
+    <text y="${big ? -3 : 4}" text-anchor="middle" font-size="${big ? 12 : 13}" font-weight="600" fill="var(--brass)" font-family="IBM Plex Sans, sans-serif">${word}</text>
+    ${big ? `<text y="15" text-anchor="middle" font-size="14" fill="var(--brass)" font-family="Amiri, serif">مختوم</text>` : ""}</svg>`;
+
+  async function api(path, body) {
+    const res = await fetch(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined);
+    const j = await res.json().catch(() => ({ error: "the server sent something odd" }));
+    if (!res.ok || j.error) throw new Error(j.error || "something went wrong");
+    return j;
+  }
+  async function loadForms() { try { (await api("/api/forms")).forms.forEach(f => FORMS[f.key] = f); } catch (e) {} }
+  async function loadRecords(opts = {}) {
+    try { RECS = (await api(`/api/records?unit=${encodeURIComponent(flat)}`)).records; } catch (e) { RECS = []; }
+    if (editing?.id) { const r = RECS.find(x => x.id === editing.id); if (r) editing = fromRecord(r); }
+    if (!loadRecords.done) {  // ?rec=1 or ?new=inspection open a record straight away, handy for screenshots
+      loadRecords.done = true;
+      const r = RECS.find(x => x.id === +qs.get("rec"));
+      if (r) editing = fromRecord(r);
+      else if (FORMS[qs.get("new")]) return newRecord(qs.get("new"));
+    }
+    drawRecords(opts);
+  }
+  const fromRecord = r => ({ id: r.id, form: r.form_copy, data: JSON.parse(JSON.stringify(r.data)), status: r.status,
+    signatures: r.signatures, compare: r.compare, intact: r.intact, dirty: false });
+  const recTitle = r => r.form === "inspection" ? `${r.data.kind} inspection · ${r.data.person}` : `${r.form_copy.name} · ${r.data.person || ""}`;
+  const roomsFieldOf = f => f.fields.find(x => x.type === "rooms");
+
+  function drawRecords(opts = {}) {
+    const host = $("#recs"); if (!host) return;
+    const forms = Object.values(FORMS);
+    host.innerHTML = `<section class="card recs ${opts.animate ? "in" : ""}" style="animation-delay:.3s">
+      <header>${CLIP}<h3>inspections and forms</h3><span class="count">${RECS.length}</span>
+        <span class="newbtns">${forms.map(f => `<button class="newbtn" type="button" data-new="${f.key}"><i>+</i>${esc(f.name)}</button>`).join("")}</span></header>
+      ${RECS.length ? `<ol class="reclist">${RECS.map(r => `<li><button class="recrow ${editing?.id === r.id ? "on" : ""} ${flashId === r.id ? "flash" : ""}" type="button" data-open="${r.id}">
+          <time>${niceDate(r.date)}</time><span>${esc(recTitle(r))}</span><span class="badge ${r.status}">${STATE[r.status]}</span></button></li>`).join("")}</ol>`
+        : `<p class="empty">nothing filled in for this flat yet. start one with the buttons above.</p>`}
+      <div id="editor">${editing ? editorHtml(opts.fresh) : ""}</div></section>`;
+    host.querySelectorAll("canvas").forEach(pad);
+    flashId = null; fx = {};
+  }
+
+  function newRecord(key) {
+    const f = FORMS[key], data = {};
+    f.fields.forEach(x => {
+      if (x.type === "date") data[x.key] = day;
+      if (x.type === "rooms") data[x.key] = x.default_rooms.map(room => ({ room, condition: "", notes: "", photos: [] }));
+      if (x.key === "person") data[x.key] = lastLived || "";
+    });
+    editing = { id: null, form: f, data, status: "draft", signatures: [], dirty: true };
+    drawRecords({ fresh: true });
+    $("#editor").scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "nearest" });
+  }
+
+  // a sliding selector: one coloured pill glides to the chosen option
+  function segHtml(attrs, options, value, coloured) {
+    const i = options.indexOf(value);
+    return `<div class="segx" ${attrs} role="radiogroup" style="--n:${options.length};--i:${Math.max(i, 0)}" data-i="${i}" data-c="${coloured && i >= 0 ? value : ""}">
+      <span class="glider"></span>${options.map(o => `<button type="button" role="radio" aria-checked="${o === value}" data-v="${esc(o)}" class="${o === value ? "on" : ""}">${esc(o)}</button>`).join("")}</div>`;
+  }
+
+  function roomHtml(f, r, i, enter) {
+    return `<div class="room ${enter ? "enter" : ""}" data-room="${i}">
+      <div class="rhead"><span class="rdot ${r.condition ? "c-" + r.condition : ""}"></span>
+        <input class="rname" data-rk="room" value="${esc(r.room)}" placeholder="room name, like bedroom" aria-label="room name"></div>
+      ${segHtml("data-condseg", f.conditions, r.condition, true)}
+      <input data-rk="notes" value="${esc(r.notes)}" placeholder="notes, like a crack or a stain" aria-label="notes for this room">
+      <div class="ractions">
+        <label class="iconbtn" title="add photos">${CAM}${r.photos.length ? `<span class="cnt">${r.photos.length}</span>` : ""}<input type="file" accept="image/*" multiple hidden data-addphoto></label>
+        <button type="button" class="iconbtn del" data-rmroom="${i}" title="remove this room" aria-label="remove this room">${BIN}</button></div>
+      ${r.photos.length ? `<div class="photos">${r.photos.map((p, k) => `<span class="thumb ${fx.newPhotos?.includes(p) ? "new" : ""}">
+        <a href="/files/${p}" target="_blank" rel="noopener"><img src="/files/${p}" alt="photo of the ${esc(r.room)}"></a>
+        <button type="button" data-rmphoto="${k}" aria-label="remove photo">×</button></span>`).join("")}</div>` : ""}
+    </div>`;
+  }
+  const roomsHtml = (f, rooms, enter) => `<div class="fld wide rooms-wrap"><span>rooms</span><div class="rooms">${rooms.map((r, i) => roomHtml(f, r, i, i === enter)).join("")}</div>
+      <button type="button" class="addroom" data-addroom><b style="font-size:16px;line-height:1">+</b> add a room</button></div>`;
+
+  function barHtml(f, rooms) {
+    const done = rooms.filter(r => r.condition).length, total = rooms.length;
+    return `<div class="bar" id="bar"><svg class="ring" viewBox="0 0 40 40" aria-hidden="true"><circle class="track" cx="20" cy="20" r="16"/>
+        <circle class="val" cx="20" cy="20" r="16" pathLength="1" stroke-dasharray="1" stroke-dashoffset="${total ? 1 - done / total : 1}"/></svg>
+      <div><b id="barnum">${done} of ${total} rooms checked</b><br><small id="barhint">${hint(done, total)}</small></div>
+      <div class="tally">${f.conditions.map(c => { const n = rooms.filter(r => r.condition === c).length;
+        return `<span class="t-${c} ${n ? "has" : ""}" data-t="${c}">${c} ${n}</span>`; }).join("")}</div></div>`;
+  }
+  const hint = (done, total) => !total ? "add a room to start." : done === total ? "every room has a condition. ready to save." : "pick a condition for each room.";
+  function updateBar() {
+    const f = roomsFieldOf(editing.form); if (!f || !$("#bar")) return;
+    const rooms = editing.data[f.key], done = rooms.filter(r => r.condition).length, total = rooms.length;
+    $("#bar .val").setAttribute("stroke-dashoffset", total ? 1 - done / total : 1);
+    $("#barnum").textContent = `${done} of ${total} rooms checked`;
+    $("#barhint").textContent = hint(done, total);
+    $("#bar").querySelectorAll("[data-t]").forEach(s => {
+      const n = rooms.filter(r => r.condition === s.dataset.t).length;
+      s.textContent = `${s.dataset.t} ${n}`; s.classList.toggle("has", n > 0);
+    });
+  }
+
+  function fieldHtml(x, v, locked) {
+    if (locked) {
+      if (x.type === "rooms") return "";
+      return `<div><span>${esc(x.label)}</span><b>${esc(x.type === "date" ? niceDate(v) : (v ?? "-"))}</b></div>`;
+    }
+    const lab = `<span>${esc(x.label)}${x.required ? "" : " (optional)"}</span>`;
+    if (x.type === "choice") return `<div class="fld">${lab}${segHtml(`data-field="${x.key}"`, x.options, v, false)}</div>`;
+    if (x.type === "rooms") return roomsHtml(x, v || []);
+    const type = x.type === "number" ? "number" : x.type === "date" ? "date" : "text";
+    return `<label class="fld ${x.key === "notes" ? "wide" : ""}">${lab}<input type="${type}" data-field="${x.key}" value="${esc(v ?? "")}"></label>`;
+  }
+
+  function editorHtml(fresh) {
+    const e = editing, f = e.form, locked = e.status !== "draft", rf = roomsFieldOf(f);
+    const title = e.id ? `${f.name} #${e.id}` : `new ${f.name}`;
+    let body;
+    if (!locked) {
+      body = `${rf ? barHtml(rf, e.data[rf.key] || []) : ""}
+        <div class="fields">${f.fields.map(x => fieldHtml(x, e.data[x.key], false)).join("")}</div>
+        <div class="edfoot"><button class="primary" type="button" data-save>${fx.saved ? `${TICK}saved` : e.id ? "save changes" : "save"}</button>
+          <span class="msg" id="edmsg">${e.id ? "you can still change this until someone signs." : "save first, then both sides can sign."}</span></div>`;
+    } else {
+      const rooms = rf ? (e.data[rf.key] || []) : [];
+      body = `<div class="view">${f.fields.map(x => fieldHtml(x, e.data[x.key], true)).join("")}</div>
+        ${rooms.length ? `<div class="rooms">${rooms.map(r => `<div class="room"><div class="rhead"><span class="rdot c-${r.condition}"></span><b>${esc(r.room)}</b></div>
+          <span><span class="pill2 c-${r.condition}">${r.condition}</span></span><span style="color:var(--mute);font-size:13.5px">${esc(r.notes || "")}</span><span></span>
+          ${r.photos.length ? `<div class="photos">${r.photos.map(p => `<span class="thumb"><a href="/files/${p}" target="_blank" rel="noopener"><img src="/files/${p}" alt="photo of the ${esc(r.room)}"></a></span>`).join("")}</div>` : ""}</div>`).join("")}</div>` : ""}`;
+    }
+    const sigs = e.id ? `<div class="sigs">${f.signatures.map(sg => {
+        const done = e.signatures.find(x => x.role === sg.role);
+        if (done) return `<div class="sig"><b>${esc(sg.label)}</b><div class="sigimg"><img src="/files/${done.image}" alt="signature of ${esc(done.name)}">
+          <span class="stamp ${fx.justSigned === sg.role ? "now" : ""}">${seal("signed")}</span></div>
+          <span class="done">signed by ${esc(done.name)} on ${esc(niceDate(done.signed_at.slice(0, 10)))}, ${esc(done.signed_at.slice(11, 16))}</span></div>`;
+        return `<div class="sig" data-role="${sg.role}"><b>${esc(sg.label)}</b><div class="padwrap"><canvas width="640" height="240" aria-label="sign here"></canvas><span class="hint">sign here</span></div>
+          <div class="row"><input placeholder="full name" data-signame aria-label="name of the person signing">
+          <button type="button" class="x" data-clearpad>clear</button><button type="button" class="primary" data-sign="${sg.role}">sign</button></div></div>`;
+      }).join("")}</div>${e.status !== "signed" ? `<p class="msg" id="sigmsg"></p>` : ""}` : "";
+    const lock = e.status === "signed"
+      ? `<div class="sealed ${e.intact ? "" : "bad"} ${fx.justSigned ? "now" : ""}">${seal("locked", true)}<div>
+          <b>${e.intact ? "signed by everyone" : "warning: changed after signing"}</b>
+          <p>${e.intact ? "this inspection is sealed. nobody can change it now." : "the saved record no longer matches what was signed."}</p></div></div>`
+      : e.status === "signing" ? `<p class="lockline">${LOCK}one side has signed, so it can't be changed any more.</p>` : "";
+    const c = e.compare;
+    const cmp = c ? `<div class="cmp"><b>compared with the move in</b>${c.none ? `<p class="msg">${esc(c.none)}</p>` : `
+        ${c.worse.length ? `<ul>${c.worse.map((w, i) => `<li class="chg" style="animation-delay:${.08 * i}s"><strong>${esc(w.room)}</strong>
+            <span class="pill2 c-${w.before}">${w.before}</span>${ARROWR}<span class="pill2 c-${w.after}">${w.after}</span>
+            ${w.notes ? `<span class="msg">${esc(w.notes)}</span>` : ""}</li>`).join("")}</ul>
+          <p class="msg">by the lease (point 2), the tenant pays for damage caused by the tenant or anyone living there.</p>`
+          : `<p class="msg">nothing got worse since the move in.</p>`}
+        ${c.notes.length ? `<ul>${c.notes.map(n => `<li class="msg">${esc(n)}</li>`).join("")}</ul>` : ""}`}</div>` : "";
+    return `<div class="ed ${fresh ? "fresh" : ""}"><div class="edhead"><b>${esc(title)}</b>${e.id ? `<span class="badge ${e.status}">${STATE[e.status]}</span>` : ""}
+      <button class="x" type="button" data-closeed>close</button></div>
+      <p class="about">${esc(f.about || "")}</p>${body}${sigs}${lock}${cmp}</div>`;
+  }
+
+  // the signature pad: smooth ink on a light card with a signing line, so it reads in both themes
+  function pad(c) {
+    const g = c.getContext("2d"), W = c.width, H = c.height, wrap = c.parentElement;
+    g.fillStyle = "#fffdf8"; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "#e4d9c4"; g.lineWidth = 2; g.beginPath(); g.moveTo(40, H * .74); g.lineTo(W - 40, H * .74); g.stroke();
+    g.fillStyle = "#c9ad7d"; g.font = "28px sans-serif"; g.fillText("×", 40, H * .74 - 12);
+    g.strokeStyle = "#2a2723"; g.lineCap = "round"; g.lineJoin = "round";
+    let pts = [], down = false, last = 0;
+    const at = ev => { const r = c.getBoundingClientRect(); return { x: (ev.clientX - r.left) * W / r.width, y: (ev.clientY - r.top) * H / r.height, t: performance.now() }; };
+    c.onpointerdown = ev => { down = true; c.setPointerCapture(ev.pointerId); pts = [at(ev)]; };
+    c.onpointermove = ev => {
+      if (!down) return;
+      const p = at(ev), q = pts[pts.length - 1];
+      const speed = Math.hypot(p.x - q.x, p.y - q.y) / Math.max(1, p.t - q.t);
+      const w = Math.max(2.2, Math.min(5, 5.4 - speed * 1.6));
+      last = last ? last * .7 + w * .3 : w;
+      pts.push(p);
+      if (pts.length > 2) {
+        const a = pts[pts.length - 3], b = pts[pts.length - 2];
+        g.lineWidth = last; g.beginPath();
+        g.moveTo((a.x + b.x) / 2, (a.y + b.y) / 2); g.quadraticCurveTo(b.x, b.y, (b.x + p.x) / 2, (b.y + p.y) / 2); g.stroke();
+      }
+      c.dataset.drawn = "1"; wrap.classList.add("drawn");
+    };
+    c.onpointerup = c.onpointercancel = () => { down = false; pts = []; };
+  }
+
+  // shrink photos before sending, so they stay small. iphone photos (heic) can't be opened in every browser.
+  async function shrink(file) {
+    let img;
+    try { img = await createImageBitmap(file); }
+    catch (e) {
+      img = await new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = URL.createObjectURL(file); })
+        .catch(() => { throw new Error(`"${file.name}" can't be opened here. please use a jpg or png photo. iphone photos (heic) may need to be saved as jpg first.`); });
+    }
+    const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", .82);
+  }
+
+  function redrawRooms(enter) {
+    const f = roomsFieldOf(editing.form), box = document.querySelector(".ed .rooms-wrap");
+    if (f && box) box.outerHTML = roomsHtml(f, editing.data[f.key], enter);
+    updateBar();
+  }
+  function say(id, text, bad) {
+    const m = $(id); if (!m) return;
+    m.textContent = text; m.classList.remove("bad"); void m.offsetWidth; m.classList.toggle("bad", !!bad);
+  }
+
+  async function save(btn) {
+    const e = editing, isNew = !e.id;
+    btn.disabled = true; btn.innerHTML = `<span class="spin"></span>saving`;
+    try {
+      if (e.id) await api(`/api/records/${e.id}`, { data: e.data });
+      else e.id = (await api("/api/records", { form: e.form.key, unit: flat, data: e.data })).id;
+      e.dirty = false;
+      if (isNew) flashId = e.id;
+      fx.saved = true;
+      await loadRecords();
+      refreshStory();
+      say("#edmsg", "saved. you can still change this until someone signs.");
+      setTimeout(() => { const b = document.querySelector("[data-save]"); if (b && !b.disabled) b.textContent = "save changes"; }, 1800);
+    } catch (err) {
+      btn.disabled = false; btn.textContent = e.id ? "save changes" : "save";
+      say("#edmsg", err.message, true);
+    }
+  }
+
+  $("#out").addEventListener("click", async ev => {
+    const t = ev.target;
+    const nb = t.closest("[data-new]"); if (nb) return newRecord(nb.dataset.new);
+    const ob = t.closest("[data-open]");
+    if (ob) { const r = RECS.find(x => x.id === +ob.dataset.open); editing = editing?.id === r.id ? null : fromRecord(r); return drawRecords({ fresh: true }); }
+    if (t.closest("[data-closeed]")) { editing = null; return drawRecords(); }
+    if (!editing) return;
+
+    // a sliding selector: move the pill, nothing else is redrawn
+    const opt = t.closest(".segx button");
+    if (opt && editing.status === "draft") {
+      const seg = opt.parentElement, all = [...seg.querySelectorAll("button")], i = all.indexOf(opt), v = opt.dataset.v;
+      seg.style.setProperty("--i", i); seg.dataset.i = i;
+      all.forEach(b => { b.classList.toggle("on", b === opt); b.setAttribute("aria-checked", String(b === opt)); });
+      if (seg.hasAttribute("data-condseg")) {
+        seg.dataset.c = v;
+        const room = seg.closest("[data-room]"), dot = room.querySelector(".rdot");
+        editing.data.rooms[+room.dataset.room].condition = v;
+        dot.className = `rdot c-${v}`; void dot.offsetWidth; dot.classList.add("pop");
+        updateBar();
+      } else editing.data[seg.dataset.field] = v;
+      editing.dirty = true;
+      return;
+    }
+    if (t.closest("[data-addroom]")) {
+      editing.data.rooms.push({ room: "", condition: "", notes: "", photos: [] }); editing.dirty = true;
+      redrawRooms(editing.data.rooms.length - 1);
+      const ins = document.querySelectorAll(".room .rname"); ins[ins.length - 1]?.focus({ preventScroll: true });
+      return;
+    }
+    const rr = t.closest("[data-rmroom]");
+    if (rr) {
+      const card = rr.closest(".room"), i = +rr.dataset.rmroom;
+      const gone = () => { editing.data.rooms.splice(i, 1); editing.dirty = true; redrawRooms(); };
+      if (calm()) return gone();
+      card.style.overflow = "hidden";
+      card.animate([{ opacity: 1, transform: "none", height: card.offsetHeight + "px" },
+                    { opacity: 0, transform: "scale(.97)", height: "0px", paddingTop: "0px", paddingBottom: "0px", borderWidth: "0px" }],
+                   { duration: 280, easing: "cubic-bezier(.4,0,.2,1)" }).onfinish = gone;
+      return;
+    }
+    const rp = t.closest("[data-rmphoto]");
+    if (rp) { ev.preventDefault(); const i = +rp.closest("[data-room]").dataset.room; editing.data.rooms[i].photos.splice(+rp.dataset.rmphoto, 1); editing.dirty = true; return redrawRooms(); }
+    const sv = t.closest("[data-save]"); if (sv) return save(sv);
+    if (t.closest("[data-clearpad]")) { const box = t.closest(".sig"), c = box.querySelector("canvas"); delete c.dataset.drawn; box.querySelector(".padwrap").classList.remove("drawn"); return pad(c); }
+    const sb = t.closest("[data-sign]");
+    if (sb) {
+      const box = sb.closest(".sig"), c = box.querySelector("canvas"), name = box.querySelector("[data-signame]").value.trim();
+      if (!c.dataset.drawn) return say("#sigmsg", "please sign in the box first.", true);
+      if (!name) return say("#sigmsg", "type the name of the person signing.", true);
+      sb.disabled = true; sb.innerHTML = `<span class="spin"></span>signing`;
+      try {
+        await api(`/api/records/${editing.id}/sign`, { role: sb.dataset.sign, name, image: c.toDataURL("image/png") });
+        fx.justSigned = sb.dataset.sign;
+        await loadRecords(); refreshStory();
+      } catch (err) { sb.disabled = false; sb.textContent = "sign"; say("#sigmsg", err.message, true); }
+    }
+  });
+  $("#out").addEventListener("input", ev => {
+    if (!editing) return;
+    const t = ev.target;
+    if (t.dataset.field) { editing.data[t.dataset.field] = t.value; editing.dirty = true; }
+    if (t.dataset.rk) { editing.data.rooms[+t.closest("[data-room]").dataset.room][t.dataset.rk] = t.value; editing.dirty = true; }
+  });
+  $("#out").addEventListener("change", async ev => {
+    const t = ev.target;
+    if (!editing || !t.matches("[data-addphoto]")) return;
+    const room = editing.data.rooms[+t.closest("[data-room]").dataset.room], added = [];
+    say("#edmsg", "adding photos...");
+    try {
+      for (const file of t.files) added.push((await api("/api/files", { data_url: await shrink(file) })).name);
+      room.photos.push(...added); editing.dirty = true;
+      fx.newPhotos = added; redrawRooms(); fx.newPhotos = null;
+      say("#edmsg", added.length === 1 ? "photo added. remember to save." : `${added.length} photos added. remember to save.`);
+    } catch (err) {
+      if (added.length) { room.photos.push(...added); redrawRooms(); }
+      say("#edmsg", err.message, true);
+    }
+  });
 
   $("#out").addEventListener("click", e => {
     const b = e.target.closest(".srcbtn");
@@ -464,7 +973,8 @@
   fetch("/api/units").then(r => r.json()).then(j => {
     units = j.units;
     buildMenu();
-    buildings(); load();
+    buildings();
+    loadForms().then(load);
     if (qs.get("open")) setTimeout(openMenu, 200);  // ?open=1 opens the flat list, handy for screenshots
   }).catch(() => { $("#out").innerHTML = `<p class="err">can't reach the server. run <code>python3 web.py</code> first.</p>`; });
 })();
