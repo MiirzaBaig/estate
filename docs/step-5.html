@@ -1,0 +1,56 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>dar al-nakhla - step 5</title>
+<style>
+  @page { size: A4; margin: 16mm 18mm; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; line-height: 1.38; color: #000; background: #fff; }
+  h1, h2 { font-weight: normal; text-decoration: underline; margin: 12px 0 4px; break-after: avoid; }
+  h1 { font-size: 13pt; margin-top: 0; }
+  h2 { font-size: 11pt; }
+  p { margin: 4px 0; }
+  ul { margin: 3px 0 6px; padding-left: 20px; }
+  li { margin: 2px 0; break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>dar al-nakhla - step 5: new things without a developer</h1>
+<p>mirza baig, 27 december 2026</p>
+
+<h2>what i built</h2>
+<p>inspections work on the web page. fares picks a flat, says move in or move out, marks each room as good, worn, damaged or missing, adds notes and photos, and saves. then fares and the person moving sign on the screen. once anyone signs, nobody can change it. when a move out is signed, the page compares it with the last move in and lists the rooms that got worse. by the lease, that damage is the tenant's to pay. every inspection also shows up in the flat's diary.</p>
+
+<h2>how fares adds something new</h2>
+<p>an inspection is not special code. it is a "form": a short list of fields, the choices, and who has to sign. today a form is a small file. the next step is a simple screen where fares builds it. to show the idea works, i added a second form, "keys handed out", with no new code at all. parking or complaints would be the same: fares lists the fields, saves, and a new button appears on every flat. each saved form gets a version number, and every record keeps the version it was filled in with.</p>
+
+<h2>what fares can change himself</h2>
+<ul>
+  <li>add a new form, and rename its labels</li>
+  <li>add fields, add choices to a list, change the default rooms</li>
+  <li>say which fields must be filled in, and who has to sign</li>
+  <li>hide a form he no longer uses (old records stay)</li>
+</ul>
+
+<h2>what he must never be able to change</h2>
+<ul>
+  <li><u>anything already signed.</u> it is locked, and the page warns if anyone edits it behind the scenes.</li>
+  <li><u>the core facts and rules:</u> who owns a flat, payments, deeds, leases, the contract rules, flat numbers and people's ids. these are not forms. they only change with a developer and a written reason.</li>
+  <li><u>old records when a form changes.</u> they keep their old version.</li>
+  <li><u>deleting fields or records that hold data.</u> he can only hide them.</li>
+  <li><u>who can see what.</u> photos of people's homes and their ids are private. saleh decides this, not fares.</li>
+</ul>
+
+<h2>what could break</h2>
+<ul>
+  <li><u>changing what a choice means.</u> if "worn" is renamed or removed, old and new inspections can't be compared. so choices can be added, never renamed or removed.</li>
+  <li><u>two forms for the same thing,</u> like "complaint" and "complaints". the screen should show the existing forms first.</li>
+  <li><u>a new required field.</u> old records don't have it. it should only apply to new ones.</li>
+  <li><u>a form that should change the core.</u> for example, "keys handed out" should really set the handover date. a form can only add a fact to the diary ("fares says"), like any other source. it can never change the rules or the owner by itself.</li>
+  <li><u>signing on a shared tablet.</u> anyone can type any name. a real check (like a code sent to the phone) is not built.</li>
+  <li><u>photos.</u> they fill up space and need a backup. the page shrinks them and limits their size, but there is no backup yet.</li>
+</ul>
+
+</body>
+</html>

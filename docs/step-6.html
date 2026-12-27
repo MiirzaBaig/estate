@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>dar al-nakhla - step 6</title>
+<style>
+  @page { size: A4; margin: 16mm 18mm; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10pt; line-height: 1.38; color: #000; background: #fff; }
+  h1, h2 { font-weight: normal; text-decoration: underline; margin: 12px 0 4px; break-after: avoid; }
+  h1 { font-size: 13pt; margin-top: 0; }
+  h2 { font-size: 11pt; }
+  p { margin: 4px 0; }
+  ol, ul { margin: 3px 0 6px; padding-left: 20px; }
+  li { margin: 3px 0; break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<h1>dar al-nakhla - step 6: where my work is weakest</h1>
+<p>mirza baig, 27 december 2026</p>
+
+<h2>the weakest parts</h2>
+<ol>
+  <li><u>facts are typed in by hand.</u> everything from the chat, the contract, the lease and mona's list sits in one file that i typed. the tool checks that every quote really is in its file, but not that i read it right. if i read "friday" as the wrong day, the answer is wrong and still looks well sourced. and i only did this for flat 12. doing all 40 flats this way would be slow, and every typed fact is a chance for a mistake.</li>
+  <li><u>"how sure" is my own judgement.</u> i ranked the sources myself (signed papers first, spreadsheets last) and set sure, fairly sure or not sure by hand. nobody has tested that ranking against real cases.</li>
+  <li><u>one owner per flat.</u> the design assumes one buyer. shared owners, like the three brothers from step 3, are not built.</li>
+  <li><u>the contract rules are written in code.</u> i used the one contract you sent for every flat, because saleh said they are all the same. if one older contract is different, the tool will still use the new rules and be quietly wrong.</li>
+  <li><u>matching flats by size.</u> it works here because the sizes on each floor are different. two flats of the same size on one floor would be matched by order, which could be wrong. the tool does flag anything that isn't a clean match.</li>
+  <li><u>matching people.</u> the files only have the last 4 digits of an id. two people with the same family name and the same last 4 digits would be treated as one person.</li>
+  <li><u>no logins and weak signatures.</u> anyone who opens the page can fill in or sign anything, under any name. a signature is a drawing and a typed name. there is no record of who used the page.</li>
+  <li><u>inspections live in one small file on one computer,</u> with no backup.</li>
+  <li><u>not tested on a real tablet.</u> i tested the server with real requests and checked how every screen looks, but i did not walk through a full inspection on a phone with its camera.</li>
+</ol>
+
+<h2>what i didn't finish</h2>
+<ul>
+  <li><u>saleh's first wish, "one correct number on one screen".</u> the design gives it (deposit 17, contract signed 13, keys 11, paid 8, deed 7), but i didn't build that screen. i spent the time on the unit 12 question instead.</li>
+  <li><u>the screen where fares builds a form himself.</u> today he would still need someone to edit a small file.</li>
+  <li><u>adding facts from the page,</u> like a payment or keys handed over. the tool only reads the old files, plus the new forms.</li>
+</ul>
+
+<h2>what would make me change the design</h2>
+<ul>
+  <li>if the staff won't record events and keep typing in their spreadsheets, i'd stop asking them to change. instead i'd read their spreadsheets every day and turn each change into a diary line.</li>
+  <li>if the lawyer says the contracts are not all the same, each sale would need to point to its own contract, with its own rules.</li>
+  <li>if many new forms need to change core facts (like keys setting the handover date), forms would need an approval step before they count, instead of only adding a "fares says" line.</li>
+</ul>
+
+</body>
+</html>
