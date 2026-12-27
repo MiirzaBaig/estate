@@ -142,6 +142,9 @@
   .foot { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--mute); font-size: 13px; margin-top: 30px; }
   .foot svg { width: 26px; height: 26px; }
   .err { color: var(--terra); }
+  .made { text-align: center; color: var(--mute); font-size: 12.5px; margin-top: 8px; }
+  .made a { color: var(--palm); text-decoration: none; border-bottom: 1px solid transparent; transition: border-color .15s; }
+  .made a:hover, .made a:focus-visible { border-bottom-color: var(--palm); outline: none; }
 
   /* gentle motion */
   .in { animation: up .45s cubic-bezier(.2,.7,.2,1) both; }
@@ -180,6 +183,12 @@
   </section>
 
   <div id="out"></div>
+
+  <footer class="made">made by mirza baig ·
+    <a href="https://www.meetmirza.com/" target="_blank" rel="noopener">website</a> ·
+    <a href="https://www.linkedin.com/in/mirza-baig-590b1826b/" target="_blank" rel="noopener">linkedin</a> ·
+    <a href="https://github.com/MiirzaBaig" target="_blank" rel="noopener">github</a>
+  </footer>
 </div>
 
 <script>
