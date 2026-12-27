@@ -16,6 +16,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 import diary as D
+import records as REC
 
 PAGE = Path(__file__).resolve().parent / "web" / "index.html"
 KIND_WORDS = {
@@ -59,7 +60,7 @@ def timeline(diary, door):
     return rows
 
 
-def ask(diary, ref, day):
+def ask(diary, ref, day, store=None):
     door = diary.door(ref)
     u = diary.db.execute("select * from unit where door=?", (door,)).fetchone()
     r = D.ask(diary, door, day)
@@ -83,7 +84,7 @@ def ask(diary, ref, day):
         "sensitivity": [{"date": str(c), "same": s} for c, s in sens] if len(sens) > 1 else [],
         "quotes": {"found": len(diary.checks["quotes"]) - len(bad), "total": len(diary.checks["quotes"])},
         "timeline": timeline(diary, door),
-        "simple": plain(diary, door, day, r),
+        "simple": plain(diary, door, day, r, store),
     }
 
 
@@ -97,7 +98,7 @@ def nice(x):
     return f"{x.day} {x.strftime('%b %Y')}"
 
 
-def story(diary, door, day, ho):
+def story(diary, door, day, ho, store=None):
     """the flat's diary as short plain sentences, one row per day."""
     rejected = {k["start"] for k, _ in (ho["rejected"] if ho else [])}
     say = {
@@ -122,6 +123,14 @@ def story(diary, door, day, ho):
         text = say[e["kind"]](e)
         row = rows.setdefault((e["start"], text), {"date": e["start"], "text": text, "sources": []})
         row["sources"].append(D.cite(e))
+    for rec in (store.for_flat(door) if store else []):
+        d = rec["data"]
+        state = {"signed": "signed by both sides", "signing": "signed by one side", "draft": "not signed yet"}[rec["status"]]
+        if rec["form"] == "inspection":
+            text = f"{d['kind']} inspection with {d['person']} ({state})"
+        else:
+            text = f"{rec['form_copy']['name']}: {d.get('person', '')} ({state})".replace(":  (", " (")
+        rows[(rec["date"], f"rec{rec['id']}")] = {"date": rec["date"], "text": text, "sources": [f"{rec['form_copy']['name']} #{rec['id']}, filled in on this page"]}
     out = sorted(rows.values(), key=lambda r: r["date"])
     for r in out:
         r["nice"] = nice(r["date"])
@@ -129,7 +138,7 @@ def story(diary, door, day, ho):
     return out
 
 
-def plain(diary, door, day, r):
+def plain(diary, door, day, r, store=None):
     u = diary.db.execute("select * from unit where door=?", (door,)).fetchone()
     ho = r["handover"]
     sale = ho["sale"] if ho else None
@@ -246,10 +255,22 @@ def plain(diary, door, day, r):
         watch.append(("flat number check", f"brochure flat {u['brochure']} and door {door} were matched like this: {um}."))
 
     watch = [{"title": t, "text": x} for t, x in watch]
-    return {"owner": owner, "lived": lived, "repairs": repairs, "watch": watch, "story": story(diary, door, day, ho)}
+    return {"owner": owner, "lived": lived, "repairs": repairs, "watch": watch, "story": story(diary, door, day, ho, store)}
 
 
-def make_handler(diary):
+def records_for(store, door):
+    recs = store.for_flat(door)
+    diffs = {after["id"]: (REC.compare(before, after) if before else None) for before, after in REC.move_pairs(recs)}
+    for r in recs:
+        if r["id"] in diffs:
+            r["compare"] = diffs[r["id"]] or {"none": "there is no signed move in inspection before this one, so nothing to compare."}
+    return recs
+
+
+MAX_BODY = 12 * 1024 * 1024
+
+
+def make_handler(diary, store):
     lock = threading.Lock()  # one question at a time against the shared in-memory database
 
     class H(BaseHTTPRequestHandler):
@@ -266,11 +287,19 @@ def make_handler(diary):
             self._send(code, json.dumps(obj, default=str), "application/json; charset=utf-8")
 
         def do_GET(self):
+            self._handle(self.route)
+
+        def do_POST(self):
+            self._handle(self.route_post)
+
+        def _handle(self, fn):
             url = urlparse(self.path)
             q = {k: v[0] for k, v in parse_qs(url.query).items()}
             try:
                 with lock:
-                    self.route(url.path, q)
+                    fn(url.path, q)
+            except REC.Problem as e:  # something the person filling the form should fix
+                self._json({"error": str(e)}, 400)
             except SystemExit as e:  # diary.door() raises this for an unknown flat
                 self._json({"error": str(e)}, 400)
             except ValueError as e:
@@ -286,7 +315,36 @@ def make_handler(diary):
                 self._json({"units": units(diary), "checks": {"people": diary.checks["people"],
                             "matching": diary.checks["matching"], "dates": diary.checks["dates"]}})
             elif path == "/api/ask":
-                self._json(ask(diary, q.get("unit", "A-12"), dt.date.fromisoformat(q.get("date", "2026-03-01"))))
+                self._json(ask(diary, q.get("unit", "A-12"), dt.date.fromisoformat(q.get("date", "2026-03-01")), store))
+            elif path == "/api/forms":
+                self._json({"forms": list(store.forms.values())})
+            elif path == "/api/records":
+                self._json({"records": records_for(store, diary.door(q.get("unit", "A-12")))})
+            elif path.startswith("/files/"):
+                f = store.file_path(path[len("/files/"):])
+                if not f:
+                    return self._json({"error": "not found"}, 404)
+                self._send(200, f.read_bytes(), {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}[f.suffix[1:]])
+            else:
+                self._json({"error": "not found"}, 404)
+
+        def route_post(self, path, q):
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > MAX_BODY:
+                raise REC.Problem("that is too much to send at once. try fewer or smaller photos.")
+            body = json.loads(self.rfile.read(n) or b"{}")
+            parts = path.strip("/").split("/")
+            if parts == ["api", "files"]:
+                self._json({"name": store.add_file(body.get("data_url"))})
+            elif parts == ["api", "records"]:
+                door = diary.door(body.get("unit", ""))
+                self._json({"id": store.create(body.get("form", ""), door, body.get("data") or {})})
+            elif len(parts) == 3 and parts[:2] == ["api", "records"] and parts[2].isdigit():
+                store.update(int(parts[2]), body.get("data") or {})
+                self._json({"ok": True})
+            elif len(parts) == 4 and parts[:2] == ["api", "records"] and parts[2].isdigit() and parts[3] == "sign":
+                store.sign(int(parts[2]), body.get("role"), body.get("name"), body.get("image"))
+                self._json({"ok": True})
             else:
                 self._json({"error": "not found"}, 404)
 
@@ -301,7 +359,8 @@ def main():
     ap.add_argument("--port", type=int, default=8000)
     a = ap.parse_args()
     diary = D.Diary().load()
-    server = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(diary))
+    store = REC.Store()  # inspections and other forms are saved in data/records.db
+    server = ThreadingHTTPServer(("127.0.0.1", a.port), make_handler(diary, store))
     print(f"open http://127.0.0.1:{a.port}   (ctrl+c to stop)")
     try:
         server.serve_forever()
