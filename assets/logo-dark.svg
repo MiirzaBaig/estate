@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="140" viewBox="0 0 660 140" role="img" aria-label="dar al-nakhla">
+  <path d="M18 128 V62 Q18 20 62 8 Q106 20 106 62 V128 Z" fill="#2c2823" stroke="#7cc4a0" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M30 128 V64 Q30 31 62 21 Q94 31 94 64 V128" fill="none" stroke="#d6ad66" stroke-width="1.2" opacity=".6"/>
+  <g fill="none" stroke-linecap="round" stroke-width="3.2">
+    <path d="M62 118 C60.5 100 63.5 86 62 68" stroke="#d6ad66"/>
+    <g stroke="#7cc4a0">
+      <path d="M62 68 C53 59 43 59 35 66"/>
+      <path d="M62 68 C71 59 81 59 89 66"/>
+      <path d="M62 68 C56 55 49 49 40 48"/>
+      <path d="M62 68 C68 55 75 49 84 48"/>
+      <path d="M62 68 C61 57 62 49 63.5 42"/>
+    </g>
+  </g>
+  <path d="M40 128 H84" stroke="#7cc4a0" stroke-width="3" stroke-linecap="round"/>
+  <text x="132" y="74" font-family="Georgia, 'Times New Roman', serif" font-size="46" font-weight="600" fill="#efe8dc">dar al-nakhla</text>
+  <text x="134" y="106" font-family="'Helvetica Neue', Arial, sans-serif" font-size="17" letter-spacing="1" fill="#a99f8d">flat diary · owner · tenant · repairs</text>
+  <text x="640" y="72" text-anchor="end" font-family="'Geeza Pro', 'Noto Naskh Arabic', 'Amiri', serif" font-size="30" fill="#d6ad66">دار النخلة</text>
+</svg>
