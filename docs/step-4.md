@@ -11,9 +11,9 @@ the riskiest part is that last step, turning messy, disagreeing facts into an an
 needs python 3 (tested on 3.14) and nothing else to install. `pdftotext` (poppler) is used to check the quotes in the pdfs. on a mac: `brew install poppler`. without it the tool still runs but marks pdf quotes as "not checked".
 
 ```
-python3 diary.py                              # the question: unit A-12 on 2026-03-01
-python3 diary.py --unit A-12 --date 2026-02-05
-python3 diary.py --unit A/304 --timeline      # every diary line for the flat, with sources
+python3 diary.py                              # the question: flat 12 in building a on 1 march 2026
+python3 diary.py --unit a-12 --date 2026-02-05
+python3 diary.py --unit a/304 --timeline      # every diary line for the flat, with sources
 python3 diary.py --checks                     # quote checks, flat matching, date formats, people warnings
 python3 -m unittest -v test_diary             # 14 tests
 ```
@@ -48,8 +48,8 @@ each window on the buildings is one flat. click one, pick a day or drag the time
 ## how it works
 
 1. **spreadsheets are read directly** (standard library only). the date format of each file is worked out from the data: sales is day/month, fares is month/day.
-2. **brochure numbers are matched to doors** floor by floor, by area. this finds the second floor swap (7 = 204, 8 = 203) and flags A-10/A-302, where the areas differ (142 vs 124). the contract ("unit 12 ... door 304") and the chat (lama on 8 = 203) are checked against the matching.
-3. **facts from the pdfs and chat are typed in by hand** in `facts.json`. every quote is checked against the real file text. a quote that isn't found is shown as NOT FOUND, so i can't invent a source. right now all 41 are found.
+2. **brochure numbers are matched to doors** floor by floor, by area. this finds the second floor swap (7 = 204, 8 = 203) and flags brochure 10 / door a/302, where the areas differ (142 vs 124). the contract ("unit 12 ... door 304") and the chat (lama on 8 = 203) are checked against the matching.
+3. **facts from the pdfs and chat are typed in by hand** in `facts.json`. every quote is checked against the real file text. a quote that isn't found is shown as "not found", so i can't invent a source. right now every one of them is found.
 4. **people are matched** on id number and loosely spelled names, never on phone. this flags khalid and noura sharing one phone, the two mohamed alotaibis, and omar's two numbers.
 5. **when sources disagree,** both are kept. the tool says which one it used and why. order: signed documents, then accounts, then chat written on the day, then spreadsheets, then what people said.
 6. **rules** come from the contract and lease points, and every answer quotes the point it used.
@@ -65,7 +65,7 @@ each window on the buildings is one flat. click one, pick a day or drag the time
 
 ## what i didn't do, and why
 
-- **only A-12 has its documents typed in.** there is only one contract and one lease in the files. for other flats the tool only has the spreadsheets, and it says "not known from what i loaded" instead of guessing. mona's list for the other 16 sold flats isn't loaded yet. it would be the next thing, and it would give saleh the "how many sold" screen (17 / 13 / 11 / 8 / 7).
+- **only flat 12 in building a has its documents typed in.** there is only one contract and one lease in the files. for other flats the tool only has the spreadsheets, and it says "not known from what i loaded" instead of guessing. mona's list for the other 16 sold flats isn't loaded yet. it would be the next thing, and it would give saleh the "how many sold" screen (17 / 13 / 11 / 8 / 7).
 - **chat and pdf facts are typed by hand, not pulled out automatically.** the tool checks the quotes but can't read meaning from a chat message. a person still has to say "this line means fahd moved in". i think that's right for this business, but it's slow.
 - **repair type is typed in by hand** (normal / structural / tenant damage). there's no automatic sorting.
 - **building c** only has the basics (mansour owns it, mansour pays repairs) and is marked medium, because the management agreement isn't in the files.

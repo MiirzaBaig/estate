@@ -87,5 +87,39 @@ class OtherDates(unittest.TestCase):
         self.assertEqual(r["owner"]["sure"], "medium")  # the deed date only comes from mona's list
 
 
+class SoldCount(unittest.TestCase):
+    """saleh's first wish: one correct number, with every step of a sale on one screen."""
+
+    def setUp(self):
+        self.r = D.sold_steps(DIARY)
+        self.steps = {x["key"]: x for x in self.r["steps"]}
+
+    def test_each_step_of_a_sale(self):
+        counts = [(k, self.steps[k]["count"]) for k in ("deposit", "contract", "keys", "paid", "deed")]
+        self.assertEqual(counts, [("deposit", 17), ("contract", 13), ("keys", 11), ("paid", 8), ("deed", 7)])
+
+    def test_the_three_staff_numbers_are_steps(self):
+        staff = self.r["staff"]
+        self.assertEqual((staff["sales"], staff["fares"], staff["mona"]), (17, 11, 8))
+        self.assertEqual(staff["sales"], self.steps["deposit"]["count"])
+        self.assertEqual(staff["fares"], self.steps["keys"]["count"])
+        self.assertEqual(staff["mona"], self.steps["paid"]["count"])
+
+    def test_cancelled_and_double_sold(self):
+        self.assertEqual(self.r["cancelled"], ["A-5"])
+        self.assertEqual(self.r["double"], ["A-9"])
+        later = [f["brochure"] for k in ("contract", "keys", "paid", "deed") for f in self.steps[k]["flats"]]
+        self.assertNotIn("A-5", later)  # a cancelled sale never counts past the deposit
+
+    def test_assumed_contracts_are_only_fairly_sure(self):
+        contract = {f["brochure"]: f["sure"] for f in self.steps["contract"]["flats"]}
+        self.assertEqual({k for k, v in contract.items() if v == "medium"} >= {"A-6", "B-3", "B-5"}, True)
+        self.assertEqual(contract["A-12"], "high")  # the one signed contract we have
+
+    def test_b4_is_paid_but_has_no_deed(self):
+        self.assertIn("B-4", [f["brochure"] for f in self.steps["paid"]["flats"]])
+        self.assertNotIn("B-4", [f["brochure"] for f in self.steps["deed"]["flats"]])
+
+
 if __name__ == "__main__":
     unittest.main()

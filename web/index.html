@@ -174,6 +174,61 @@
   .foot svg { width: 26px; height: 26px; }
   .err { color: var(--terra); }
 
+  /* how many flats are sold: every step of a sale on one screen */
+  .sold { display: grid; gap: 20px 28px; margin-bottom: 18px; padding: 22px; }
+  @media (min-width: 820px) { .sold { grid-template-columns: 260px minmax(0, 1fr); } }
+  .hero { display: flex; flex-direction: column; }
+  .big { font-size: 92px; line-height: .95; color: var(--palm); margin: 8px 0 4px; font-variant-numeric: lining-nums tabular-nums; }
+  .hero .cap { margin: 0; font-size: 15px; }
+  .hero .cap b { color: var(--palm); font-weight: 600; transition: color .2s; }
+  .hero .def { margin: 8px 0 0; color: var(--mute); font-size: 13px; }
+  .hero .pick { margin-top: auto; padding-top: 14px; font-size: 12.5px; color: var(--mute); }
+  .funnel { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; align-content: center; }
+  .fstep { width: 100%; display: grid; grid-template-columns: minmax(120px, 190px) minmax(0, 1fr) 34px; align-items: center; gap: 14px;
+    padding: 8px 10px; border-radius: 10px; border: 1px solid transparent; background: none; font: inherit; color: var(--ink); text-align: left;
+    cursor: pointer; text-transform: lowercase; transition: background .2s, border-color .2s; }
+  .fstep:hover { background: var(--soft); }
+  .fstep.on { background: var(--soft); border-color: var(--line); }
+  .fstep:focus-visible { outline: none; border-color: var(--palm); }
+  .fstep .lab b { display: flex; align-items: center; gap: 6px; font-weight: 600; font-size: 14px; }
+  .fstep .lab small { display: block; color: var(--mute); font-size: 12px; min-height: 16px; }
+  .fstep .now { font-size: 10.5px; font-weight: 600; color: var(--palm); border: 1px solid var(--palm); border-radius: 99px; padding: 0 7px;
+    opacity: 0; transform: scale(.8); transition: opacity .25s, transform .3s cubic-bezier(.3,1.5,.5,1); }
+  .fstep.on .now { opacity: 1; transform: none; }
+  .track { position: relative; height: 12px; }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 0 4px 4px 0; background: var(--palm); opacity: .32;
+    transition: width .9s cubic-bezier(.2,.8,.2,1), opacity .3s; }
+  .fstep:hover .fill { opacity: .5; }
+  .fstep.on .fill { opacity: 1; }
+  .fstep .n { font-weight: 600; font-size: 15px; text-align: right; font-variant-numeric: tabular-nums; }
+  @media (max-width: 560px) {
+    .fstep { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "lab n" "bar bar"; row-gap: 6px; }
+    .fstep .lab { grid-area: lab; } .fstep .n { grid-area: n; } .fstep .track { grid-area: bar; height: 10px; }
+    .big { font-size: 76px; }
+  }
+  .soldnotes { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding-top: 14px; border-top: 1px solid var(--line); }
+  .snote { font-size: 12.5px; border-radius: 99px; padding: 3px 11px; border: 1px solid var(--line); color: var(--mute); }
+  .snote.c { border-color: var(--terra); color: var(--terra); }
+  .snote.d { border-color: var(--brass); color: var(--brass); }
+  .snote.toggle { margin-left: auto; cursor: pointer; background: var(--soft); color: var(--palm); border-color: var(--line); font: inherit; font-size: 12.5px; text-transform: lowercase; transition: border-color .2s; }
+  .snote.toggle:hover { border-color: var(--palm); }
+  .soldlist { grid-column: 1 / -1; }
+  .soldlist[hidden] { display: none; }
+  .soldlist ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  @media (min-width: 820px) { .soldlist ul { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; } }
+  .sflat { width: 100%; display: grid; grid-template-columns: 10px minmax(0, 1fr) 18px; gap: 10px; align-items: start; text-align: left; padding: 10px 12px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--card); font: inherit; color: var(--ink); cursor: pointer; text-transform: lowercase;
+    transition: border-color .2s, transform .2s, box-shadow .2s; animation: up .35s ease both; }
+  .sflat:hover { border-color: var(--palm); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(60, 45, 20, .08); }
+  .sflat .sd { width: 10px; height: 10px; border-radius: 50%; margin-top: 5px; background: var(--c); }
+  .sflat b { font-weight: 600; }
+  .sflat small { display: block; color: var(--mute); font-size: 12.5px; margin-top: 2px; }
+  .sflat svg { width: 18px; height: 10px; color: var(--mute); margin-top: 6px; transition: transform .2s, color .2s; }
+  .sflat:hover svg { transform: translateX(3px); color: var(--palm); }
+  .tip { position: fixed; z-index: 40; pointer-events: none; background: var(--ink); color: var(--card); font-size: 12.5px; padding: 6px 10px;
+    border-radius: 8px; opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; white-space: nowrap; }
+  .tip.on { opacity: 1; transform: none; }
+
   /* inspections and other forms */
   .recs { margin-top: 16px; padding: 18px 20px; }
   .recs > header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 0 0 12px; border-bottom: 1px solid var(--line); }
@@ -372,6 +427,9 @@
   </header>
   <div class="band" aria-hidden="true"></div>
 
+  <section class="card sold" id="sold" aria-label="how many flats are sold"></section>
+  <div class="tip" id="tip" role="tooltip"></div>
+
   <section class="card ask">
     <div>
       <div class="q serif">On <span class="nw"><input type="date" id="date" aria-label="date">,</span> who owned
@@ -409,9 +467,6 @@
     const c = getComputedStyle(root).getPropertyValue("--brass").trim();
     const svg = `<svg xmlns='${NS}' width='28' height='10' viewBox='0 0 28 10'><path d='M0 9 L7 2 L14 9 L21 2 L28 9' fill='none' stroke='${c}' stroke-width='1.2'/></svg>`;
     root.style.setProperty("--band", `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
-    const p = getComputedStyle(root).getPropertyValue("--palm").trim();
-    const chev = `<svg xmlns='${NS}' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='${p}' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>`;
-    root.style.setProperty("--chev", `url("data:image/svg+xml,${encodeURIComponent(chev)}")`);
   }
   try { const t = qs.get("theme") || localStorage.getItem("theme"); if (t) root.dataset.theme = t; } catch (e) {}
   band();
@@ -967,6 +1022,95 @@
   });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && openKey && $("#menu").hidden) showSources(openKey); });
 
+
+  // ---------- how many flats are sold: every step of a sale on one screen
+  let SOLD = null, soldKey = "contract", shown = 0, listOpen = false;
+  const SURE_WORD = { high: "sure", medium: "fairly sure", low: "not sure" };
+  const SURE_C = { high: "var(--palm)", medium: "var(--brass)", low: "var(--terra)" };
+  const isoNice = t => String(t).replace(/\b\d{4}-\d{2}-\d{2}\b/g, m => niceDate(m).toLowerCase());
+  const flatName = f => `flat ${f.brochure.split("-")[1]} in ${f.brochure[0].toLowerCase()}`;
+
+  function countTo(el, to) {
+    const from = shown; shown = to;
+    if (calm() || from === to) { el.textContent = to; return; }
+    const t0 = performance.now(), d = 650;
+    const step = now => {
+      const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function soldList(st) {
+    return `<ul>${st.flats.map((f, i) => `<li><button type="button" class="sflat" data-goto="${f.door}" style="animation-delay:${.025 * i}s">
+        <span class="sd" style="--c:${SURE_C[f.sure]}" title="${SURE_WORD[f.sure]}"></span>
+        <span><b>${flatName(f)}</b> · door ${f.door.split("/")[1]} · ${esc(f.buyers.join(" or "))}
+          ${f.cancelled ? `<span class="snote c">cancelled</span>` : ""}${f.double ? `<span class="snote d">sold twice</span>` : ""}
+          <small>${esc(isoNice(f.why.join(". ")))}</small></span>${ARROWR}</button></li>`).join("")}</ul>`;
+  }
+
+  function drawSold() {
+    const max = SOLD.steps[0].count, cur = SOLD.steps.find(x => x.key === soldKey);
+    $("#sold").innerHTML = `
+      <div class="hero">
+        <span class="label">how many flats are sold?</span>
+        <div class="big serif" id="bignum" aria-live="polite">0</div>
+        <p class="cap">flats sold, counted from <b id="soldlabel">${cur.label}</b></p>
+        <p class="def" id="soldmeans">${esc(cur.means)}</p>
+        <p class="pick">my suggestion is <b>contract signed</b>, because that is when the buyer is bound. saleh can pick any step.</p>
+      </div>
+      <ol class="funnel" aria-label="flats at each step of a sale">${SOLD.steps.map((x, i) => `<li>
+        <button type="button" class="fstep ${x.key === soldKey ? "on" : ""}" data-step="${x.key}" aria-pressed="${x.key === soldKey}"
+          data-tip="${x.count} flats · ${x.label} · ${SURE_WORD[x.sure]}" aria-label="${x.label}: ${x.count} flats">
+          <span class="lab"><b>${x.label}<span class="now">counted</span></b><small>${x.who_says ? `${x.who_says} ${x.who_says === "sales" ? "say" : "says"} ${x.count}` : ""}</small></span>
+          <span class="track"><span class="fill" data-w="${(x.count / max * 100).toFixed(1)}" style="transition-delay:${.08 * i}s"></span></span>
+          <span class="n">${x.count}</span></button></li>`).join("")}</ol>
+      <div class="soldnotes">
+        ${SOLD.cancelled.map(b => `<span class="snote c">flat ${b.split("-")[1]} in ${b[0].toLowerCase()} was cancelled. sales still count it.</span>`).join("")}
+        ${SOLD.double.map(b => `<span class="snote d">flat ${b.split("-")[1]} in ${b[0].toLowerCase()} was sold to two people.</span>`).join("")}
+        <span class="snote">as of ${niceDate(SOLD.as_of).toLowerCase()}, the date of the files</span>
+        <button type="button" class="snote toggle" id="soldtoggle" aria-expanded="false" aria-controls="soldlist">show the ${cur.count} flats</button>
+      </div>
+      <div class="soldlist" id="soldlist" hidden>${soldList(cur)}</div>`;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      document.querySelectorAll("#sold .fill").forEach(f => f.style.width = f.dataset.w + "%");
+      countTo($("#bignum"), cur.count);
+    }));
+  }
+
+  function pickStep(key) {
+    soldKey = key;
+    const cur = SOLD.steps.find(x => x.key === key);
+    document.querySelectorAll("#sold .fstep").forEach(b => { const on = b.dataset.step === key; b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); });
+    $("#soldlabel").textContent = cur.label;
+    $("#soldmeans").textContent = cur.means;
+    countTo($("#bignum"), cur.count);
+    $("#soldlist").innerHTML = soldList(cur);
+    $("#soldtoggle").textContent = `${listOpen ? "hide" : "show"} the ${cur.count} flats`;
+  }
+
+  $("#sold").addEventListener("click", ev => {
+    const st = ev.target.closest("[data-step]"); if (st) return pickStep(st.dataset.step);
+    if (ev.target.closest("#soldtoggle")) {
+      listOpen = !listOpen;
+      const cur = SOLD.steps.find(x => x.key === soldKey);
+      $("#soldlist").hidden = !listOpen;
+      if (listOpen) $("#soldlist").innerHTML = soldList(cur);
+      $("#soldtoggle").textContent = `${listOpen ? "hide" : "show"} the ${cur.count} flats`;
+      $("#soldtoggle").setAttribute("aria-expanded", String(listOpen));
+      return;
+    }
+    const g = ev.target.closest("[data-goto]");
+    if (g) { pick(g.dataset.goto); document.querySelector(".ask").scrollIntoView({ behavior: calm() ? "auto" : "smooth", block: "start" }); }
+  });
+
+  // a small tooltip for anything with data-tip
+  const tip = $("#tip");
+  document.addEventListener("mouseover", ev => { const t = ev.target.closest("[data-tip]"); if (t) { tip.textContent = t.dataset.tip; tip.classList.add("on"); } });
+  document.addEventListener("mousemove", ev => { if (tip.classList.contains("on")) { tip.style.left = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = (ev.clientY + 16) + "px"; } });
+  document.addEventListener("mouseout", ev => { if (ev.target.closest("[data-tip]") && !ev.relatedTarget?.closest?.("[data-tip]")) tip.classList.remove("on"); });
+
   $("#date").value = day;
   $("#date").onchange = e => { if (e.target.value) { day = e.target.value; load(); } };
   $("#saleh").onclick = () => { day = "2026-03-01"; $("#date").value = day; pick("A/304"); };
@@ -975,6 +1119,7 @@
     buildMenu();
     buildings();
     loadForms().then(load);
+    api("/api/sold").then(j => { SOLD = j; drawSold(); }).catch(() => { $("#sold").hidden = true; });
     if (qs.get("open")) setTimeout(openMenu, 200);  // ?open=1 opens the flat list, handy for screenshots
   }).catch(() => { $("#out").innerHTML = `<p class="err">can't reach the server. run <code>python3 web.py</code> first.</p>`; });
 })();

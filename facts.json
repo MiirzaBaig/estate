@@ -452,5 +452,164 @@
       "confidence": "medium",
       "note": "saleh was asked if any rent since 10 feb went to khalid. he doesn't know of any."
     }
-  ]
+  ],
+  "mona_list": {
+    "_about": "mona's list from 1 july 2026, one row per line of her table. money is full, part, deposit or cancelled. contract is yes, no or assumed.",
+    "source": {
+      "kind": "accounts",
+      "file": "4-interviews.pdf",
+      "locator": "mona's list"
+    },
+    "rows": [
+      {
+        "units": [
+          "A-1",
+          "A-2",
+          "A-3",
+          "A-4"
+        ],
+        "money": "full",
+        "contract": "yes",
+        "deed": true,
+        "quotes": [
+          "A-1, A-2, A-3, A-4 Paid in full Deed transferred"
+        ]
+      },
+      {
+        "units": [
+          "A-12"
+        ],
+        "money": "full",
+        "contract": "yes",
+        "deed": true,
+        "quotes": [
+          "A-12 Paid in full on 14 March 2026 Deed transferred 15 March 2026"
+        ]
+      },
+      {
+        "units": [
+          "B-1",
+          "B-2"
+        ],
+        "money": "full",
+        "contract": "yes",
+        "deed": true,
+        "quotes": [
+          "B-1, B-2 Paid in full Deed transferred"
+        ]
+      },
+      {
+        "units": [
+          "B-4"
+        ],
+        "money": "full",
+        "contract": "yes",
+        "deed": false,
+        "quotes": [
+          "B-4 Paid in full Deed not transferred yet"
+        ]
+      },
+      {
+        "units": [
+          "A-6"
+        ],
+        "money": "part",
+        "share": 60,
+        "contract": "assumed",
+        "deed": false,
+        "quotes": [
+          "A-6 60% paid No deed"
+        ]
+      },
+      {
+        "units": [
+          "B-3"
+        ],
+        "money": "part",
+        "share": 50,
+        "contract": "assumed",
+        "deed": false,
+        "quotes": [
+          "B-3 50% paid No deed"
+        ]
+      },
+      {
+        "units": [
+          "B-5"
+        ],
+        "money": "part",
+        "share": 70,
+        "contract": "assumed",
+        "deed": false,
+        "quotes": [
+          "B-5 70% paid No deed"
+        ]
+      },
+      {
+        "units": [
+          "A-8",
+          "A-11"
+        ],
+        "money": "part",
+        "share": 20,
+        "contract": "yes",
+        "deed": false,
+        "quotes": [
+          "A-8, A-11 20% paid, contract signed No deed"
+        ]
+      },
+      {
+        "units": [
+          "A-9"
+        ],
+        "money": "deposit",
+        "contract": "no",
+        "deed": false,
+        "quotes": [
+          "A-9 Two deposits of 10,000 from two different people No contract"
+        ]
+      },
+      {
+        "units": [
+          "A-13",
+          "B-8"
+        ],
+        "money": "deposit",
+        "contract": "no",
+        "deed": false,
+        "quotes": [
+          "A-13, B-8 Deposit of 10,000 each No contract"
+        ]
+      },
+      {
+        "units": [
+          "A-5"
+        ],
+        "money": "cancelled",
+        "contract": "no",
+        "deed": false,
+        "quotes": [
+          "A-5 Deposit of 10,000 and a first payment of 60,000.",
+          "Cancelled. The 60,000 is not returned yet"
+        ]
+      }
+    ],
+    "assumed_contract": {
+      "kind": "owner_reply",
+      "file": "extra/saleh-answers.txt",
+      "locator": "answer 12",
+      "quotes": [
+        "I think so, but I haven't checked."
+      ],
+      "note": "mona's list doesn't say contract signed for a-6, b-3 and b-5. they are 50 to 70% paid, and saleh thinks they have contracts, but he hasn't checked."
+    },
+    "cancelled_in_chat": {
+      "kind": "chat",
+      "file": "5-whatsapp-chat.txt",
+      "locator": "line 19",
+      "quotes": [
+        "Omar cancelled number 5 in A. He is keeping the one in B"
+      ]
+    }
+  }
 }

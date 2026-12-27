@@ -277,8 +277,33 @@ class Diary:
                 self._check_alias(unit, f["data"]["brochure"], s)
             self.add(unit, f["kind"], f.get("start"), f.get("end"), person=f.get("person"),
                      data=f.get("data"), confidence=f["confidence"], note=f.get("note", ""), source=src)
+        self._load_mona_list(facts.get("mona_list"))
         self._check_people()
         return self
+
+    def _checked_source(self, src):
+        results = [self._check_quote(src["file"], q) for q in src["quotes"]]
+        checked = "found" if all(r == "found" for r in results) else "NOT FOUND" if "NOT FOUND" in results else "not checked"
+        return self.add_source(src["kind"], src["file"], src["locator"], " / ".join(src["quotes"]), checked)
+
+    def _load_mona_list(self, ml):
+        """mona's list: one line per flat with a deposit or more. it is the money side of the "how many sold" count."""
+        if not ml:
+            return
+        assumed = self._checked_source(ml["assumed_contract"])
+        cancelled = self._checked_source(ml["cancelled_in_chat"])
+        for row in ml["rows"]:
+            src = self._checked_source({**ml["source"], "locator": f"{ml['source']['locator']}, row {', '.join(row['units']).lower()}",
+                                        "quotes": row["quotes"]})
+            for code in row["units"]:
+                door = self.door(code)
+                data = {k: row[k] for k in ("money", "contract", "deed", "share") if k in row}
+                self.add(door, "money_status", None, data=data, confidence="medium", source=src,
+                         note="mona's own list of 1 july 2026. there are no bank statements in the files.")
+                if row["contract"] == "assumed":
+                    self.add(door, "contract_assumed", None, confidence="medium", source=assumed, note=ml["assumed_contract"]["note"])
+                if row["money"] == "cancelled":
+                    self.add(door, "cancelled", "2026-05-03", confidence="high", source=cancelled)
 
     def _check_quote(self, file, quote):
         text = file_text(file)
@@ -607,6 +632,96 @@ def ask(diary, door, day, force_handover=None):
     tenant = ll["tenant"]["answer"] if ll else None
     return {"handover": ho, "owner": who_owned(diary, door, day, ho), "lived": who_lived(diary, door, day),
             "lease": ll, "repairs": who_pays_repairs(diary, door, day, ho, tenant)}
+
+
+# ---------------------------------------------------------------- how many flats are sold
+
+STEPS = [
+    ("deposit", "deposit paid", "the customer paid a deposit. sales marks the flat sold here."),
+    ("contract", "contract signed", "the buyer signed the sale contract and is now bound by it."),
+    ("keys", "keys handed over", "the buyer has the keys. fares counts the flat as the buyer's from here."),
+    ("paid", "paid in full", "the whole price is in the bank. mona counts the flat as sold here."),
+    ("deed", "deed transferred", "the deed is in the buyer's name. only now does the contract make them the owner."),
+]
+WHO_SAYS = {"deposit": "sales", "keys": "fares", "paid": "mona"}
+
+
+def _flat_steps(diary, door, u):
+    """for one flat: which steps it has reached, how sure, and where that comes from."""
+    sales = diary.entries(door, "marked_sold")
+    money = diary.entries(door, "money_status")
+    m = money[0] if money else None
+    if not sales and not m:
+        return None
+    md = m["data"] if m else {}
+    cancelled = diary.entries(door, "cancelled")
+    buyers = list(dict.fromkeys(e["person"] for e in sales))
+    steps = {}
+
+    why = [f"sales marked it sold to {e['person']} on {e['start']} ({cite(e)})" for e in sales]
+    if m:
+        why.append(f"mona's list has {'a deposit' if md['money'] == 'deposit' else 'money paid'} for it ({cite(m)})")
+    steps["deposit"] = (True, "high" if sales and m else "medium", why)
+
+    if cancelled:
+        c = cancelled[0]
+        why = [f"cancelled on {c['start']} ({cite(c)})", f"mona: the 60,000 is not returned yet ({cite(m)})"]
+        for k in ("contract", "keys", "paid", "deed"):
+            steps[k] = (False, "high", why)
+        return {"door": door, "brochure": u["brochure"], "buyers": buyers, "cancelled": True, "double": len(buyers) > 1, "steps": steps}
+
+    signed = diary.entries(door, "contract_signed")
+    if signed:
+        steps["contract"] = (True, "high", [f"the signed contract, dated {signed[0]['start']} ({cite(signed[0])})"])
+    elif md.get("contract") == "yes":
+        steps["contract"] = (True, "medium", [f"mona: {'paid in full, so it was signed' if md['money'] == 'full' else 'contract signed'} ({cite(m)})"])
+    elif md.get("contract") == "assumed":
+        a = diary.entries(door, "contract_assumed")[0]
+        steps["contract"] = (True, "medium", [
+            f"{md['share']}% is paid ({cite(m)}). the contract asks for only 10% at signing, so a contract almost certainly exists.",
+            f"saleh thinks so too, but hasn't checked ({cite(a)})"])
+    else:
+        steps["contract"] = (False, "medium", [f"mona: no contract yet ({cite(m)})" if m else "no contract in any file"])
+
+    ho = handover(diary, door)
+    keys = diary.entries(door, "keys_given")
+    if ho and ho["best"]:
+        steps["keys"] = (True, ho["best"]["confidence"], [f"keys on {ho['day']} ({cite(ho['best'])})"])
+    elif keys:
+        steps["keys"] = (True, "medium", [f"fares's file: keys on {keys[0]['start']} ({cite(keys[0])}). "
+                                          "fares sometimes copies the planned date, but the keys themselves are recorded."])
+    else:
+        steps["keys"] = (False, "medium", ["fares's file has no key date, so the flat is still the company's in his file"])
+
+    full = md.get("money") == "full"
+    steps["paid"] = (full, "medium", [f"mona: {'paid in full' if full else (str(md['share']) + '% paid' if 'share' in md else 'only a deposit')} ({cite(m)})"]
+                     if m else ["not on mona's list"])
+    steps["deed"] = (bool(md.get("deed")), "medium", [f"mona: {'deed transferred' if md.get('deed') else 'no deed yet'} ({cite(m)})"]
+                     if m else ["not on mona's list"])
+    return {"door": door, "brochure": u["brochure"], "buyers": buyers, "cancelled": False, "double": len(buyers) > 1, "steps": steps}
+
+
+def sold_steps(diary):
+    """how many flats reached each step of a sale, as of the files (30 june 2026, mona's list 1 july).
+    a flat that was cancelled still counts as a deposit, because sales still have it marked sold."""
+    flats = []
+    for u in diary.db.execute("select * from unit where building in ('A', 'B') order by building, cast(substr(brochure, 3) as integer)"):
+        f = _flat_steps(diary, u["door"], u)
+        if f:
+            flats.append(f)
+    out = []
+    for key, label, means in STEPS:
+        inside = [f for f in flats if f["steps"][key][0] and (key == "deposit" or not f["cancelled"])]
+        sure = lowest(*[f["steps"][key][1] for f in inside]) if inside else "high"
+        out.append({"key": key, "label": label, "means": means, "count": len(inside), "sure": sure, "who_says": WHO_SAYS.get(key),
+                    "flats": [{"door": f["door"], "brochure": f["brochure"], "buyers": f["buyers"], "sure": f["steps"][key][1],
+                               "why": f["steps"][key][2], "cancelled": f["cancelled"], "double": f["double"]} for f in inside]})
+    return {"as_of": str(EXPORT_DATE), "steps": out, "suggested": "contract",
+            "cancelled": [f["brochure"] for f in flats if f["cancelled"]],
+            "double": [f["brochure"] for f in flats if f["double"]],
+            "staff": {"sales": len({e["unit"] for e in diary.db.execute("select unit from entry where kind='marked_sold'")}),
+                      "fares": len({e["unit"] for e in diary.db.execute("select unit from entry where kind='owner_in_fares_file' and unit not like 'C/%'")}),
+                      "mona": sum(1 for f in flats if f["steps"]["paid"][0])}}
 
 
 def sensitivity(diary, door, day):

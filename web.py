@@ -19,72 +19,23 @@ import diary as D
 import records as REC
 
 PAGE = Path(__file__).resolve().parent / "web" / "index.html"
-KIND_WORDS = {
-    "marked_sold": "sales marked it sold", "contract_signed": "contract signed", "buyer_consent_to_lease": "buyer's ok to the lease",
-    "lease": "lease", "moved_in": "moved in", "moved_out": "moved out", "rent_collected_by": "who collects the rent",
-    "keys_given": "keys handed over", "keys_not_given": "keys NOT handed over", "payment_milestone": "payment",
-    "rent_passed_on": "rent passed on?", "occupant_consent": "landlord's ok for the occupant", "repair": "repair",
-    "repair_detail": "what the repair was", "repair_decision": "who was billed", "paid_in_full": "paid in full",
-    "deed_transferred": "deed transferred", "owner_in_fares_file": "owner in fares's file",
-    "lives_there_snapshot": "who lives there (fares's file)", "alias": "brochure number",
-}
-
-
-def block(b):
-    if not b:
-        return None
-    keys = ("answer", "sure", "why", "other files", "not known / problems", "rent", "repairs on this flat")
-    return {k.replace(" / ", "_").replace(" ", "_"): b.get(k) for k in keys if b.get(k) is not None}
-
-
 def units(diary):
-    out = []
-    for u in diary.db.execute("select * from unit order by door"):
-        door = u["door"]
-        has = lambda k: bool(diary.entries(door, k))
-        status = "managed" if u["building"] == "C" else \
-                 "buyer" if (has("marked_sold") or has("owner_in_fares_file")) else "company"
-        out.append({"door": door, "building": u["building"], "brochure": u["brochure"], "area": u["area"],
-                    "brochure_area": u["brochure_area"], "how_matched": u["how_matched"], "status": status,
-                    "documents": has("contract_signed")})
-    return out
-
-
-def timeline(diary, door):
-    rows = []
-    for e in diary.entries(door):
-        if e["unit"] == "*" or not e["start"]:
-            continue
-        rows.append({"date": e["start"], "what": KIND_WORDS.get(e["kind"], e["kind"]), "who": e["person"],
-                     "sure": e["confidence"], "kind": e["skind"], "source": D.cite(e)})
-    return rows
+    """every flat, for the buildings and the flat picker on the page."""
+    return [{"door": u["door"], "building": u["building"], "brochure": u["brochure"], "area": u["area"],
+             "documents": bool(diary.entries(u["door"], "contract_signed"))}
+            for u in diary.db.execute("select * from unit order by door")]
 
 
 def ask(diary, ref, day, store=None):
+    """everything the page shows for one flat on one day, in plain words."""
     door = diary.door(ref)
     u = diary.db.execute("select * from unit where door=?", (door,)).fetchone()
-    r = D.ask(diary, door, day)
-    ho = r["handover"]
-    handover = None
-    if ho:
-        handover = {"day": str(ho["day"]) if ho["day"] else None, "planned": str(ho["planned"]),
-                    "from": (D.cite(ho["best"]) + (f". {ho['best']['note']}" if ho["best"]["note"] else "")) if ho["best"] else None,
-                    "rule": D.clause(diary, "contract-3"),
-                    "not_used": [f"{k['start']} from {D.cite(k)}, because " + "; ".join(why) for k, why in ho["rejected"]]}
-    sens = D.sensitivity(diary, door, day)
     bad = [q for q in diary.checks["quotes"] if q[0] != "found"]
     return {
-        "unit": {"door": door, "brochure": u["brochure"], "building": u["building"], "area": u["area"],
-                 "how_matched": u["how_matched"]},
-        "date": str(day), "handover": handover,
-        "owner": block(r["owner"]), "lived": block(r["lived"]),
-        "tenant": block(r["lease"]["tenant"]) if r["lease"] else None,
-        "landlord": block(r["lease"]["landlord"]) if r["lease"] else None,
-        "repairs": block(r["repairs"]),
-        "sensitivity": [{"date": str(c), "same": s} for c, s in sens] if len(sens) > 1 else [],
+        "unit": {"door": door, "brochure": u["brochure"], "building": u["building"], "area": u["area"]},
+        "date": str(day),
         "quotes": {"found": len(diary.checks["quotes"]) - len(bad), "total": len(diary.checks["quotes"])},
-        "timeline": timeline(diary, door),
-        "simple": plain(diary, door, day, r, store),
+        "simple": plain(diary, door, day, D.ask(diary, door, day), store),
     }
 
 
@@ -316,6 +267,8 @@ def make_handler(diary, store):
                             "matching": diary.checks["matching"], "dates": diary.checks["dates"]}})
             elif path == "/api/ask":
                 self._json(ask(diary, q.get("unit", "A-12"), dt.date.fromisoformat(q.get("date", "2026-03-01")), store))
+            elif path == "/api/sold":
+                self._json(D.sold_steps(diary))
             elif path == "/api/forms":
                 self._json({"forms": list(store.forms.values())})
             elif path == "/api/records":
