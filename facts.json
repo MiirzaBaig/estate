@@ -1,0 +1,456 @@
+{
+  "_about": "facts i typed in by hand from the pdfs, the chat and saleh's reply. every fact has exact quotes, and diary.py checks that each quote really appears in its file. the spreadsheets are not here, they are read directly by diary.py.",
+  "clauses": [
+    {
+      "id": "contract-1",
+      "file": "6-sale-contract.pdf",
+      "quote": "SAR 96,500 on signing, which includes the SAR 10,000 reservation deposit, SAR 386,000 by 1 February 2026, and SAR 482,500 before the deed is transferred."
+    },
+    {
+      "id": "contract-2",
+      "file": "6-sale-contract.pdf",
+      "quote": "The seller remains the owner until the full price is paid and the deed is transferred to the buyer. A deposit, this contract or receiving the keys does not transfer ownership."
+    },
+    {
+      "id": "contract-3",
+      "file": "6-sale-contract.pdf",
+      "quote": "The unit is handed over on the day the buyer receives the keys. If that is later than the planned date, the later date counts."
+    },
+    {
+      "id": "contract-4a",
+      "file": "6-sale-contract.pdf",
+      "quote": "The seller may rent the unit out before handover with the buyer's written consent."
+    },
+    {
+      "id": "contract-4b",
+      "file": "6-sale-contract.pdf",
+      "quote": "On handover the lease passes to the buyer, who becomes the landlord, and rent from that day belongs to the buyer."
+    },
+    {
+      "id": "contract-5a",
+      "file": "6-sale-contract.pdf",
+      "quote": "From handover the buyer is responsible for ordinary repairs and maintenance."
+    },
+    {
+      "id": "contract-5b",
+      "file": "6-sale-contract.pdf",
+      "quote": "For one year from handover the seller remains responsible for the structure, waterproofing, and pipes and wiring inside walls, floors and ceilings."
+    },
+    {
+      "id": "lease-1",
+      "file": "7-lease.pdf",
+      "quote": "Nobody else may take it over or live there in the tenant's place without the landlord's written consent."
+    },
+    {
+      "id": "lease-2",
+      "file": "7-lease.pdf",
+      "quote": "The landlord pays for repairs. The tenant pays for damage caused by the tenant or anyone living in the flat."
+    },
+    {
+      "id": "lease-3",
+      "file": "7-lease.pdf",
+      "quote": "If the landlord changes, this lease continues with the new landlord on the same terms. The tenant must be told in writing where to pay the rent."
+    },
+    {
+      "id": "lease-4",
+      "file": "7-lease.pdf",
+      "quote": "The tenant remains responsible for the rent until the lease ends or both sides end it in writing."
+    }
+  ],
+  "facts": [
+    {
+      "id": "alias-12",
+      "kind": "alias",
+      "unit": "A/304",
+      "data": {
+        "brochure": "A-12"
+      },
+      "source": {
+        "kind": "signed_document",
+        "file": "6-sale-contract.pdf",
+        "locator": "unit line",
+        "quotes": [
+          "Unit 12, building A (door 304), 118 square metres"
+        ]
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "alias-8",
+      "kind": "alias",
+      "unit": "A/203",
+      "data": {
+        "brochure": "A-8"
+      },
+      "source": {
+        "kind": "chat",
+        "file": "5-whatsapp-chat.txt",
+        "locator": "lines 15-18",
+        "quotes": [
+          "Signed Lama on number 8 today",
+          "I'm keeping 203 clean for her"
+        ]
+      },
+      "confidence": "medium"
+    },
+    {
+      "id": "contract-signed",
+      "kind": "contract_signed",
+      "unit": "A-12",
+      "start": "2025-11-02",
+      "person": {
+        "name": "Khalid Al-Harbi",
+        "id4": "8830"
+      },
+      "data": {
+        "price": 965000,
+        "planned_handover": "2026-02-01"
+      },
+      "source": {
+        "kind": "signed_document",
+        "file": "6-sale-contract.pdf",
+        "locator": "top table",
+        "quotes": [
+          "2 November 2025",
+          "Khalid Al-Harbi, ID ending 8830",
+          "SAR 965,000",
+          "Planned handover 1 February 2026"
+        ]
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "lease-signed",
+      "kind": "lease",
+      "unit": "A/304",
+      "start": "2026-01-01",
+      "end": "2026-12-31",
+      "person": {
+        "name": "Sami Nasser",
+        "id4": "7719"
+      },
+      "data": {
+        "landlord": "Dar Al-Nakhla",
+        "rent_month": 4000,
+        "signed": "2025-12-28"
+      },
+      "source": {
+        "kind": "signed_document",
+        "file": "7-lease.pdf",
+        "locator": "top table",
+        "quotes": [
+          "Sami Nasser, ID ending 7719",
+          "1 January 2026 to 31 December 2026",
+          "SAR 48,000 a year, paid as SAR 4,000 a month",
+          "Landlord Dar Al-Nakhla"
+        ]
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "lease-consent",
+      "kind": "buyer_consent_to_lease",
+      "unit": "A-12",
+      "start": "2025-12-28",
+      "person": {
+        "name": "Khalid Al-Harbi",
+        "id4": "8830"
+      },
+      "data": {
+        "written": false
+      },
+      "source": {
+        "kind": "chat",
+        "file": "5-whatsapp-chat.txt",
+        "locator": "lines 1-4",
+        "quotes": [
+          "Rented 304 in A from the 1st. Sami Nasser, one year",
+          "The one you sold to Khalid",
+          "ok he knows, he agreed"
+        ]
+      },
+      "confidence": "medium",
+      "note": "only turki's word. saleh's reply: \"Nobody has a paper.\""
+    },
+    {
+      "id": "keys-not-on-1-feb",
+      "kind": "keys_not_given",
+      "unit": "A-12",
+      "start": "2026-02-01",
+      "person": {
+        "name": "Khalid Al-Harbi",
+        "id4": "8830"
+      },
+      "source": {
+        "kind": "chat",
+        "file": "5-whatsapp-chat.txt",
+        "locator": "line 5",
+        "quotes": [
+          "Khalid is travelling, he can't come for his keys today"
+        ]
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "keys-chat",
+      "kind": "keys_given",
+      "unit": "A-12",
+      "start": "2026-02-10",
+      "person": {
+        "name": "Khalid Al-Harbi",
+        "id4": "8830"
+      },
+      "source": {
+        "kind": "chat",
+        "file": "5-whatsapp-chat.txt",
+        "locator": "line 6",
+        "quotes": [
+          "[10/02/2026, 16:47] Turki: Khalid took the keys for 12 just now"
+        ]
+      },
+      "confidence": "high",
+      "note": "written by turki on the day it happened."
+    },
+    {
+      "id": "keys-date-habit",
+      "kind": "source_warning",
+      "unit": "*",
+      "data": {
+        "about": "keys_given",
+        "source_file": "3-property-management.xlsx"
+      },
+      "source": {
+        "kind": "interview",
+        "file": "4-interviews.pdf",
+        "locator": "fares",
+        "quotes": [
+          "I enter the key date when I open the file for a new owner, usually from the contract."
+        ]
+      },
+      "confidence": "high",
+      "note": "so a key date in fares's file may be the planned date, not the real one."
+    },
+    {
+      "id": "half-paid",
+      "kind": "payment_milestone",
+      "unit": "A-12",
+      "start": "2026-02-01",
+      "person": {
+        "name": "Khalid Al-Harbi",
+        "id4": "8830"
+      },
+      "data": {
+        "what": "half the price paid (by this date)"
+      },
+      "source": {
+        "kind": "accounts",
+        "file": "4-interviews.pdf",
+        "locator": "mona",
+        "quotes": [
+          "For A-12 I had half the price by 1 February and the other half on 14 March."
+        ]
+      },
+      "confidence": "medium",
+      "note": "mona's own words. no bank statement in the files."
+    },
+    {
+      "id": "paid-in-full",
+      "kind": "paid_in_full",
+      "unit": "A-12",
+      "start": "2026-03-14",
+      "person": {
+        "name": "Khalid Al-Harbi",
+        "id4": "8830"
+      },
+      "source": {
+        "kind": "accounts",
+        "file": "4-interviews.pdf",
+        "locator": "mona's list, row A-12",
+        "quotes": [
+          "A-12 Paid in full on 14 March 2026"
+        ]
+      },
+      "confidence": "medium",
+      "note": "from mona's list of 1 july 2026, no bank statement in the files."
+    },
+    {
+      "id": "deed",
+      "kind": "deed_transferred",
+      "unit": "A-12",
+      "start": "2026-03-15",
+      "person": {
+        "name": "Khalid Al-Harbi",
+        "id4": "8830"
+      },
+      "source": {
+        "kind": "accounts",
+        "file": "4-interviews.pdf",
+        "locator": "mona's list, row A-12",
+        "quotes": [
+          "Deed transferred 15 March 2026"
+        ]
+      },
+      "confidence": "medium",
+      "note": "from mona's list. the deed itself is not in the files."
+    },
+    {
+      "id": "sami-in",
+      "kind": "moved_in",
+      "unit": "A/304",
+      "start": "2026-01-01",
+      "person": {
+        "name": "Sami Nasser",
+        "id4": "7719"
+      },
+      "source": {
+        "kind": "chat",
+        "file": "5-whatsapp-chat.txt",
+        "locator": "line 1",
+        "quotes": [
+          "Rented 304 in A from the 1st. Sami Nasser, one year"
+        ]
+      },
+      "confidence": "medium",
+      "note": "assumed he moved in on the day the lease started. nothing says the exact day."
+    },
+    {
+      "id": "sami-out",
+      "kind": "moved_out",
+      "unit": "A/304",
+      "start": "2026-02-20",
+      "person": {
+        "name": "Sami Nasser",
+        "id4": "7719"
+      },
+      "source": {
+        "kind": "chat",
+        "file": "5-whatsapp-chat.txt",
+        "locator": "line 8",
+        "quotes": [
+          "Sami from 304 left for a job in Jeddah on Friday."
+        ]
+      },
+      "confidence": "medium",
+      "note": "the message is from sunday 22 feb, so \"friday\" is read as 20 feb."
+    },
+    {
+      "id": "fahd-in",
+      "kind": "moved_in",
+      "unit": "A/304",
+      "start": "2026-02-22",
+      "person": {
+        "name": "Fahd Nasser",
+        "id4": null
+      },
+      "source": {
+        "kind": "chat",
+        "file": "5-whatsapp-chat.txt",
+        "locator": "line 8",
+        "quotes": [
+          "His brother Fahd moved in today. Says he will pay the same rent"
+        ]
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "fahd-no-consent",
+      "kind": "occupant_consent",
+      "unit": "A/304",
+      "start": "2026-02-22",
+      "person": {
+        "name": "Fahd Nasser",
+        "id4": null
+      },
+      "data": {
+        "written": false
+      },
+      "source": {
+        "kind": "owner_reply",
+        "file": "extra/saleh-answers.txt",
+        "locator": "answer 3",
+        "quotes": [
+          "No, I only said it on WhatsApp. I don't know of any new lease."
+        ]
+      },
+      "confidence": "high",
+      "note": "chat line 9, saleh: \"As long as he pays\". spoken ok only, not written."
+    },
+    {
+      "id": "leak-type",
+      "kind": "repair_detail",
+      "unit": "A/304",
+      "start": "2026-02-26",
+      "data": {
+        "category": "structural",
+        "why": "pipe inside the wall"
+      },
+      "source": {
+        "kind": "chat",
+        "file": "5-whatsapp-chat.txt",
+        "locator": "line 10",
+        "quotes": [
+          "Water coming through the bathroom wall in 304. Fahd sent a video. Plumber says the pipe inside the wall"
+        ]
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "leak-charged",
+      "kind": "repair_decision",
+      "unit": "A/304",
+      "start": "2026-02-26",
+      "data": {
+        "decided_by": "Saleh",
+        "charged_to": "Khalid Al-Harbi"
+      },
+      "source": {
+        "kind": "chat",
+        "file": "5-whatsapp-chat.txt",
+        "locator": "lines 11-14",
+        "quotes": [
+          "Fix it. Send it to the owner",
+          "Khalid of course, we sold it",
+          "Khalid says he won't pay for the pipe, he says read the contract"
+        ]
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "rent-collector",
+      "kind": "rent_collected_by",
+      "unit": "A/304",
+      "start": "2026-01-01",
+      "data": {
+        "collector": "Dar Al-Nakhla"
+      },
+      "source": {
+        "kind": "interview",
+        "file": "4-interviews.pdf",
+        "locator": "fares",
+        "quotes": [
+          "In A 304 we rented it before the handover and the tenant still pays us. Nobody told me to change that."
+        ]
+      },
+      "confidence": "high"
+    },
+    {
+      "id": "rent-not-passed",
+      "kind": "rent_passed_on",
+      "unit": "A/304",
+      "start": "2026-02-10",
+      "data": {
+        "passed": false
+      },
+      "source": {
+        "kind": "owner_reply",
+        "file": "extra/saleh-answers.txt",
+        "locator": "answer 2",
+        "quotes": [
+          "Not that I know of. Nobody asked me about it."
+        ]
+      },
+      "confidence": "medium",
+      "note": "saleh was asked if any rent since 10 feb went to khalid. he doesn't know of any."
+    }
+  ]
+}
