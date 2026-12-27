@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dar Al-Nakhla Flats</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f6f1e7; --card: #fffdf8; --line: #e4d9c4; --soft: #f1e9da;
+    --ink: #2a2723; --mute: #7a7163;
+    --palm: #1f5a43; --brass: #a97c37; --terra: #a8503a;
+    --win: #fffdf8; --wall: #e9dcc3; --wallline: #c9ad7d; --c-win: #dfe7df;
+    --shadow: 0 1px 2px rgba(60,45,20,.05), 0 6px 20px rgba(60,45,20,.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1b1916; --card: #24211d; --line: #3a342b; --soft: #2c2823;
+      --ink: #efe8dc; --mute: #a99f8d; --palm: #7cc4a0; --brass: #d6ad66; --terra: #e58f72;
+      --win: #2c2823; --wall: #3a342b; --wallline: #7d6640; --c-win: #34403a;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.3);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1b1916; --card: #24211d; --line: #3a342b; --soft: #2c2823;
+    --ink: #efe8dc; --mute: #a99f8d; --palm: #7cc4a0; --brass: #d6ad66; --terra: #e58f72;
+    --win: #2c2823; --wall: #3a342b; --wallline: #7d6640; --c-win: #34403a;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.3);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.6 "IBM Plex Sans", system-ui, sans-serif; text-transform: lowercase; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 16px 56px; }
+  .serif { font-family: "Cormorant Garamond", Georgia, serif; font-weight: 600; font-variant-numeric: lining-nums; }
+
+  header { display: flex; align-items: center; gap: 12px; padding: 24px 0 14px; }
+  header svg { width: 38px; height: 38px; flex: none; }
+  header h1 { margin: 0; font-size: 24px; line-height: 1; }
+  header h1 .ar { font-family: Amiri, serif; font-weight: 400; color: var(--brass); margin-left: 8px; white-space: nowrap; }
+  @media (max-width: 520px) { header h1 { font-size: 20px; } }
+  .toggle { margin-left: auto; border: 1px solid var(--line); background: none; color: var(--mute); border-radius: 99px; padding: 5px 12px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .band { height: 10px; margin-bottom: 22px; background-image: var(--band); background-size: 28px 10px; opacity: .7; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 20px; }
+
+  /* the question */
+  .ask { display: grid; gap: 18px; align-items: center; }
+  @media (min-width: 820px) { .ask { grid-template-columns: minmax(0, 1fr) 300px; } }
+  .q { font-size: 26px; line-height: 1.5; margin: 0; }
+  .q input, .pickbtn { font: 500 17px "IBM Plex Sans", sans-serif; color: var(--palm); background-color: var(--soft); border: 1px solid var(--line);
+    border-radius: 10px; padding: 5px 10px; margin: 2px 2px; max-width: 100%; vertical-align: middle; cursor: pointer; text-transform: lowercase;
+    transition: border-color .15s, box-shadow .15s; }
+  .q input:hover, .pickbtn:hover { border-color: var(--brass); }
+  .q input:focus-visible, .pickbtn:focus-visible, .pickbtn[aria-expanded="true"] { outline: none; border-color: var(--palm); box-shadow: 0 0 0 3px rgba(31, 90, 67, .18); }
+
+  /* the flat picker: our own dropdown, in the page colours */
+  .picker { position: relative; display: inline-block; vertical-align: middle; }
+  .pickbtn { display: inline-flex; align-items: center; gap: 9px; }
+  .pickbtn .chev { width: 12px; height: 8px; transition: transform .2s; }
+  .pickbtn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+  .wi { width: 11px; height: 14px; flex: none; }
+  .wi path { fill: var(--win); stroke: var(--wallline); stroke-width: 1.2; }
+  .pickbtn .wi path { fill: var(--palm); stroke: var(--palm); }
+  .menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 20; width: min(310px, calc(100vw - 32px)); max-height: 360px; overflow: auto;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 14px 36px rgba(60, 45, 20, .18);
+    padding: 6px; font: 400 14px/1.4 "IBM Plex Sans", sans-serif; color: var(--ink); animation: pop .16s ease-out; outline: none; }
+  .menu[hidden] { display: none; }
+  .grp { position: sticky; top: -6px; z-index: 1; background: var(--card); display: flex; align-items: center; gap: 8px;
+    padding: 9px 8px 7px; margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: var(--brass); border-bottom: 1px dashed var(--line); }
+  .grp svg { width: 16px; height: 16px; flex: none; }
+  .grp span { color: var(--mute); font-weight: 400; }
+  .opt { display: grid; grid-template-columns: 11px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 9px; cursor: pointer; }
+  .opt small { color: var(--mute); font-size: 12px; }
+  .opt .mk { color: var(--terra); margin-left: 4px; }
+  .opt.active { background: var(--soft); }
+  .opt[aria-selected="true"] { color: var(--palm); font-weight: 600; box-shadow: inset 3px 0 0 var(--palm); background: var(--soft); }
+  .opt[aria-selected="true"] .wi path { fill: var(--palm); stroke: var(--palm); }
+  @keyframes pop { from { opacity: 0; transform: translateY(-4px); } }
+  .nw { white-space: nowrap; }
+  .hint { color: var(--mute); font-size: 13px; margin: 8px 0 0; }
+  .quick { border: 1px solid var(--line); background: var(--soft); color: var(--ink); border-radius: 99px; padding: 3px 11px; font: inherit; font-size: 13px; cursor: pointer; }
+  .quick:hover { border-color: var(--palm); color: var(--palm); }
+
+  .blds { display: flex; gap: 10px; align-items: flex-end; justify-content: center; }
+  .bld { min-width: 0; flex-basis: 0; text-align: center; font-size: 12px; color: var(--mute); }
+  .bld svg { width: 100%; height: auto; display: block; }
+  .wall { fill: var(--wall); stroke: var(--wallline); }
+  .win { fill: var(--win); stroke: var(--wallline); cursor: pointer; transition: fill .2s; }
+  .win.c { fill: var(--c-win); }
+  .win:hover, .win:focus { fill: var(--brass); outline: none; }
+  .win.sel { fill: var(--palm); stroke: var(--palm); }
+  .dot { fill: var(--terra); pointer-events: none; }
+
+  /* answers */
+  h2 { font-size: 22px; margin: 34px 0 4px; }
+  .sub { color: var(--mute); margin: 0 0 14px; font-size: 14px; }
+  .answers { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 820px) { .answers { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .ans { display: flex; flex-direction: column; overflow-wrap: anywhere; }
+  .ans .top { display: flex; align-items: center; gap: 10px; }
+  .ans .top svg { width: 34px; height: 34px; flex: none; }
+  .label { font-size: 13px; letter-spacing: .4px; color: var(--brass); font-weight: 600; }
+  .name { font-size: 25px; line-height: 1.2; margin: 12px 0 6px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--mute); margin-top: 10px; }
+  .name + .pill { margin-top: 0; }
+  .pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .line { font-size: 14px; color: var(--mute); margin: 10px 0 0; }
+  .rows { margin: 12px 0 0; display: grid; gap: 6px; }
+  .rows div { display: flex; justify-content: space-between; gap: 10px; background: var(--soft); border-radius: 8px; padding: 6px 10px; font-size: 13.5px; }
+  .rows span { color: var(--mute); }
+  .rows b { font-weight: 600; text-align: right; }
+  details { margin-top: auto; padding-top: 12px; }
+  summary { cursor: pointer; font-size: 13px; color: var(--palm); list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: " ›"; }
+  details[open] summary::after { content: " ‹"; }
+  details ul { margin: 8px 0 0; padding-left: 16px; font-size: 12.5px; color: var(--mute); }
+  details li { margin: 5px 0; }
+
+  .watch { margin-top: 16px; border-left: 4px solid var(--terra); }
+  .watch h3 { margin: 0 0 6px; font-size: 15px; color: var(--terra); }
+  .watch ul { margin: 0; padding-left: 18px; }
+  .watch li { margin: 6px 0; }
+
+  /* story */
+  .story { list-style: none; margin: 0; padding: 0; position: relative; }
+  .story::before { content: ""; position: absolute; left: 107px; top: 6px; bottom: 6px; width: 2px; background: var(--line); }
+  .story li { display: grid; grid-template-columns: 96px 24px minmax(0, 1fr); align-items: start; padding: 7px 0; }
+  .story time { color: var(--mute); font-size: 13px; text-align: right; padding-top: 1px; font-variant-numeric: tabular-nums; }
+  .story .pt { width: 12px; height: 12px; border-radius: 50%; background: var(--card); border: 2px solid var(--brass); margin: 5px 0 0 6px; position: relative; }
+  .story .txt small { display: block; color: var(--mute); font-size: 12px; }
+  .story li.future { opacity: .38; }
+  .story li.now .pt { background: var(--palm); border-color: var(--palm); box-shadow: 0 0 0 4px rgba(31, 90, 67, .18); }
+  .story li.now .txt { color: var(--palm); font-weight: 600; }
+  @media (max-width: 520px) {
+    .story::before { left: 83px; }
+    .story li { grid-template-columns: 72px 24px minmax(0, 1fr); }
+    .story time { font-size: 12px; }
+    .q { font-size: 22px; }
+  }
+
+  .foot { display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--mute); font-size: 13px; margin-top: 30px; }
+  .foot svg { width: 26px; height: 26px; }
+  .err { color: var(--terra); }
+
+  /* gentle motion */
+  .in { animation: up .45s cubic-bezier(.2,.7,.2,1) both; }
+  .story li.future.in { animation-name: upfade; }
+  .draw * { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1s ease forwards .2s; }
+  @keyframes up { from { opacity: 0; transform: translateY(10px); } }
+  @keyframes upfade { from { opacity: 0; transform: translateY(10px); } to { opacity: .38; } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; stroke-dashoffset: 0 !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg viewBox="0 0 64 64" aria-hidden="true" fill="none" stroke-linecap="round" stroke-width="2.6">
+      <path d="M32 60 C31 48 33 38 32 26" stroke="var(--brass)"/>
+      <g stroke="var(--palm)"><path d="M32 26 C24 18 14 18 6 24"/><path d="M32 26 C40 18 50 18 58 24"/>
+      <path d="M32 26 C26 14 20 8 12 8"/><path d="M32 26 C38 14 44 8 52 8"/><path d="M32 26 C31 16 32 8 33 3"/></g>
+    </svg>
+    <h1 class="serif">Dar Al-Nakhla <span class="ar" lang="ar">دار النخلة</span></h1>
+    <button class="toggle" id="theme" type="button">dark or light</button>
+  </header>
+  <div class="band" aria-hidden="true"></div>
+
+  <section class="card ask">
+    <div>
+      <div class="q serif">On <span class="nw"><input type="date" id="date" aria-label="date">,</span> who owned
+        <span class="nw"><span class="picker"><button class="pickbtn" id="pickbtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-controls="menu">
+          <svg class="wi" viewBox="0 0 11 14" aria-hidden="true"><path d="M1 13 V5.5 Q1 1.4 5.5 .8 Q10 1.4 10 5.5 V13 Z"/></svg><span id="picklabel">flat</span>
+          <svg class="chev" viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5 L6 6.5 L11 1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="menu" id="menu" role="listbox" tabindex="-1" aria-label="pick a flat" hidden></div></span>,</span> who lived there, and who paid for repairs?</div>
+      <p class="hint"><button class="quick" id="saleh" type="button">1 march 2026 · saleh's question</button>
+        &nbsp;or tap a window. <span title="contract and lease loaded">✦ means the papers are loaded</span></p>
+    </div>
+    <div class="blds" id="blds"></div>
+  </section>
+
+  <div id="out"></div>
+</div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const NS = "http://www.w3.org/2000/svg";
+  const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); p && p.appendChild(e); return e; };
+  const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const root = document.documentElement;
+  const qs = new URLSearchParams(location.search);
+  let units = [], flat = qs.get("unit") || "A/304", day = qs.get("date") || "2026-03-01";
+
+  // theme + the small zig-zag band under the header
+  function band() {
+    const c = getComputedStyle(root).getPropertyValue("--brass").trim();
+    const svg = `<svg xmlns='${NS}' width='28' height='10' viewBox='0 0 28 10'><path d='M0 9 L7 2 L14 9 L21 2 L28 9' fill='none' stroke='${c}' stroke-width='1.2'/></svg>`;
+    root.style.setProperty("--band", `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+    const p = getComputedStyle(root).getPropertyValue("--palm").trim();
+    const chev = `<svg xmlns='${NS}' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5 L6 6.5 L11 1.5' fill='none' stroke='${p}' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/></svg>`;
+    root.style.setProperty("--chev", `url("data:image/svg+xml,${encodeURIComponent(chev)}")`);
+  }
+  try { const t = qs.get("theme") || localStorage.getItem("theme"); if (t) root.dataset.theme = t; } catch (e) {}
+  band();
+  $("#theme").onclick = () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+    band();
+  };
+
+  // three small buildings, one window per flat
+  function buildings() {
+    const host = $("#blds"); host.innerHTML = "";
+    const by = {};
+    units.forEach(u => (by[u.building] ||= []).push(u));
+    for (const b of Object.keys(by).sort()) {
+      const floors = {};
+      by[b].forEach(u => (floors[u.door.split("/")[1][0]] ||= []).push(u));
+      const fl = Object.keys(floors).sort(), cols = Math.max(...fl.map(f => floors[f].length));
+      const W = 22, H = 30, top = 14, w = cols * W + 12, h = top + fl.length * H + 6;
+      const box = document.createElement("div"); box.className = "bld"; box.style.flexGrow = cols;
+      const svg = el("svg", { viewBox: `0 0 ${w} ${h}`, role: "group", "aria-label": `building ${b}` });
+      let d = `M2 ${top}`;
+      for (let x = 2; x < w - 2; x += 8) d += ` L${Math.min(x + 4, w - 2)} ${top - 6} L${Math.min(x + 8, w - 2)} ${top}`;
+      el("path", { class: "wall", d: d + ` V${h - 2} H2 Z` }, svg);
+      fl.forEach((f, row) => {
+        const y = top + (fl.length - 1 - row) * H + 7;
+        floors[f].sort((a, c) => a.door.localeCompare(c.door)).forEach((u, i) => {
+          const x = 6 + i * W + 4, ww = W - 8, wh = H - 11;
+          const win = el("path", { d: `M${x} ${y + wh} V${y + ww * .5} Q${x} ${y} ${x + ww / 2} ${y - ww * .25} Q${x + ww} ${y} ${x + ww} ${y + ww * .5} V${y + wh} Z`,
+            class: "win" + (b === "C" ? " c" : ""), tabindex: 0, role: "button", "data-door": u.door,
+            "aria-label": u.brochure ? `flat ${u.brochure.split("-")[1]}, door ${u.door}` : `door ${u.door}` }, svg);
+          el("title", {}, win).textContent = (u.brochure ? `Flat ${u.brochure.split("-")[1]} · ` : "") + `door ${u.door} · ${u.area} m²`;
+          win.onclick = () => pick(u.door);
+          win.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(u.door); } };
+          if (u.documents) el("circle", { class: "dot", cx: x + ww / 2, cy: y + wh - 4, r: 2.2 }, svg);
+        });
+      });
+      box.appendChild(svg);
+      box.insertAdjacentHTML("beforeend", b === "C" ? "c · mansour's" : `building ${b.toLowerCase()}`);
+      host.appendChild(box);
+    }
+    select();
+  }
+  function select() {
+    document.querySelectorAll(".win").forEach(w => w.classList.toggle("sel", w.dataset.door === flat));
+    const u = units.find(x => x.door === flat);
+    if (u) $("#picklabel").textContent = short(u);
+    opts.forEach(o => o.setAttribute("aria-selected", String(o.dataset.door === flat)));
+  }
+
+  // ---- the flat picker
+  const num = u => u.brochure ? +u.brochure.split("-")[1] : +u.door.split("/")[1];
+  const short = u => u.brochure ? `flat ${num(u)} in ${u.building.toLowerCase()} · door ${u.door.split("/")[1]}` : `${u.building.toLowerCase()} · door ${u.door.split("/")[1]}`;
+  const WIN = `<svg class="wi" viewBox="0 0 11 14" aria-hidden="true"><path d="M1 13 V5.5 Q1 1.4 5.5 .8 Q10 1.4 10 5.5 V13 Z"/></svg>`;
+  const BLD = `<svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M2.5 15 V4 L4 2.5 L5.5 4 L7 2.5 L8.5 4 L10 2.5 L11.5 4 L13 2.5 L13.5 4 V15 Z"/><path d="M5.5 8 V6.8 Q5.5 6 6.3 6 Q7 6 7 6.8 V8 M9 8 V6.8 Q9 6 9.7 6 Q10.5 6 10.5 6.8 V8 M5.5 12 V10.8 Q5.5 10 6.3 10 Q7 10 7 10.8 V12 M9 12 V10.8 Q9 10 9.7 10 Q10.5 10 10.5 10.8 V12"/></svg>`;
+  const menu = $("#menu"), btn = $("#pickbtn");
+  let opts = [], active = -1;
+  function buildMenu() {
+    const groups = [["A", "building a", "ours"], ["B", "building b", "ours"], ["C", "building c", "mansour's, we look after it"]];
+    menu.innerHTML = groups.map(([b, name, note]) => `<div role="group" aria-label="${name}"><div class="grp" role="presentation">${BLD}${name} <span>· ${note}</span></div>` +
+      units.filter(u => u.building === b).sort((x, y) => num(x) - num(y)).map(u =>
+        `<div class="opt" role="option" id="opt-${u.door.replace("/", "-")}" data-door="${u.door}" aria-selected="false">${WIN}
+          <span>${u.brochure ? `flat ${num(u)} · door ${u.door.split("/")[1]}` : `door ${u.door.split("/")[1]}`}${u.documents ? '<span class="mk" title="papers loaded">✦</span>' : ""}</span>
+          <small>${u.area} m²</small></div>`).join("") + `</div>`).join("");
+    opts = [...menu.querySelectorAll(".opt")];
+    opts.forEach((o, i) => { o.onclick = () => choose(o.dataset.door); o.onmousemove = () => setActive(i, false); });
+  }
+  function setActive(i, scroll = true) {
+    active = Math.max(0, Math.min(opts.length - 1, i));
+    opts.forEach((o, k) => o.classList.toggle("active", k === active));
+    menu.setAttribute("aria-activedescendant", opts[active].id);
+    if (scroll) {
+      const o = opts[active];
+      if (o.offsetTop < menu.scrollTop + 40) menu.scrollTop = o.offsetTop - 40;
+      else if (o.offsetTop + o.offsetHeight > menu.scrollTop + menu.clientHeight) menu.scrollTop = o.offsetTop + o.offsetHeight - menu.clientHeight;
+    }
+  }
+  function openMenu() {
+    menu.hidden = false; btn.setAttribute("aria-expanded", "true");
+    menu.style.left = "0"; menu.style.right = "auto";
+    if (menu.getBoundingClientRect().right > innerWidth - 8) { menu.style.left = "auto"; menu.style.right = "0"; }
+    const i = opts.findIndex(o => o.dataset.door === flat);
+    setActive(i < 0 ? 0 : i, false);
+    // show the chosen flat's building title at the top when it fits, otherwise centre the flat
+    const o = opts[active], g = o.parentElement;
+    menu.scrollTop = (o.offsetTop - g.offsetTop < menu.clientHeight - 60) ? g.offsetTop - 6 : Math.max(0, o.offsetTop - menu.clientHeight / 2);
+    menu.focus({ preventScroll: true });
+  }
+  function closeMenu(focusBtn = true) { menu.hidden = true; btn.setAttribute("aria-expanded", "false"); if (focusBtn) btn.focus(); }
+  function choose(door) { closeMenu(); pick(door); }
+  btn.onclick = () => menu.hidden ? openMenu() : closeMenu();
+  btn.onkeydown = e => { if (["ArrowDown", "ArrowUp", "Enter", " "].includes(e.key)) { e.preventDefault(); openMenu(); } };
+  menu.onkeydown = e => {
+    const k = e.key;
+    if (k === "ArrowDown") { e.preventDefault(); setActive(active + 1); }
+    else if (k === "ArrowUp") { e.preventDefault(); setActive(active - 1); }
+    else if (k === "Home") { e.preventDefault(); setActive(0); }
+    else if (k === "End") { e.preventDefault(); setActive(opts.length - 1); }
+    else if (k === "Enter" || k === " ") { e.preventDefault(); choose(opts[active].dataset.door); }
+    else if (k === "Escape") { e.preventDefault(); closeMenu(); }
+    else if (k === "Tab") closeMenu(false);
+  };
+  document.addEventListener("click", e => { if (!menu.hidden && !e.target.closest(".picker")) closeMenu(false); });
+  function pick(door) { flat = door; select(); load(); }
+
+  // icons, drawn once when a card appears
+  const ICON = {
+    owner: `<svg class="draw" viewBox="0 0 40 40" fill="none" stroke="var(--palm)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M7 35 V18 Q7 7 20 4 Q33 7 33 18 V35 Z"/><path pathLength="1" d="M20 17 a4 4 0 1 0 0.01 0 M20 25 V31 M20 28 H23" stroke="var(--brass)"/></svg>`,
+    lived: `<svg class="draw" viewBox="0 0 40 40" fill="none" stroke="var(--palm)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M10 36 V17 Q10 6 20 5 Q30 6 30 17 V36 M5 36 H35"/><path pathLength="1" d="M20 13 a3.5 3.5 0 1 0 0.01 0 M14 30 Q20 21 26 30" stroke="var(--brass)"/></svg>`,
+    repairs: `<svg class="draw" viewBox="0 0 40 40" fill="none" stroke="var(--palm)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M4 22 H14 Q17 22 17 19 V8 M23 8 V19 Q23 25 29 25 H36"/><path pathLength="1" d="M12 34 Q15 30 12 27 M18 35 Q21 31 18 28" stroke="var(--brass)"/></svg>`,
+  };
+  const COLOR = { high: "var(--palm)", medium: "var(--brass)", low: "var(--terra)" };
+  const pill = (sure, level) => `<span class="pill" style="--c:${COLOR[level]}"><i></i>${esc(sure)}</span>`;
+  const sources = list => list?.length ? `<details><summary>where this comes from</summary><ul>${list.map(s => `<li>${esc(s)}</li>`).join("")}</ul></details>` : "";
+
+  function card(key, title, a, delay) {
+    const rows = a.rows || a.extra;
+    return `<article class="card ans in" style="animation-delay:${delay}s">
+      <div class="top">${ICON[key]}<span class="label">${title}</span></div>
+      ${a.name ? `<div class="name serif">${esc(a.name)}</div>` : ""}
+      ${pill(a.sure, a.level)}
+      <p class="line">${esc(a.line)}</p>
+      ${rows && rows.length ? `<div class="rows">${rows.map(r => `<div><span>${esc(r.label)}</span><b>${esc(r.who)}</b></div>`).join("")}</div>` : ""}
+      ${sources(a.sources)}
+    </article>`;
+  }
+
+  function star(R, r) {
+    return Array.from({ length: 16 }, (_, i) => { const a = Math.PI / 8 * i - Math.PI / 2, d = i % 2 ? r : R; return `${(Math.cos(a) * d).toFixed(2)},${(Math.sin(a) * d).toFixed(2)}`; }).join(" ");
+  }
+
+  // one word on top of the repairs card: the single payer, or "Split" when two people share it
+  const payer = rows => { const who = [...new Set(rows.slice(0, 2).map(r => r.who))]; return who.length > 1 ? "split between two" : who[0]; };
+
+  function render(r) {
+    const s = r.simple, u = r.unit;
+    const title = u.brochure ? `flat ${u.brochure.split("-")[1]} in building ${u.building.toLowerCase()}` : `building ${u.building.toLowerCase()}, door ${u.door.split("/")[1]}`;
+    const nice = iso => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    // the story, with a marker for the chosen day
+    const items = [...s.story];
+    const at = items.findIndex(i => i.date > r.date);
+    const now = { now: true, nice: nice(r.date), text: "the day you picked" };
+    at === -1 ? items.push(now) : items.splice(at, 0, now);
+    $("#out").innerHTML = `
+      <h2 class="serif">${esc(title)}</h2>
+      <p class="sub">door ${esc(u.door)} · ${u.area} m² · on ${nice(r.date)}</p>
+      <div class="answers">
+        ${card("owner", "owner", s.owner, 0)}
+        ${card("lived", "living there", s.lived, .08)}
+        ${card("repairs", "pays for repairs", { ...s.repairs, name: payer(s.repairs.rows) }, .16)}
+      </div>
+      ${s.watch.length ? `<section class="card watch in" style="animation-delay:.24s"><h3>watch out</h3>
+        <ul>${s.watch.map(w => `<li>${esc(w)}</li>`).join("")}</ul></section>` : ""}
+      <h2 class="serif">what happened to this flat</h2>
+      <p class="sub">${s.story.length ? "in date order. faded lines happened after the day you picked." : "for this flat i only have the spreadsheets, so there are no dates to show."}</p>
+      ${s.story.length ? `<section class="card"><ol class="story">${items.map((i, k) => `
+        <li class="${i.now ? "now" : i.future ? "future" : ""} in" style="animation-delay:${.03 * k}s">
+          <time>${esc(i.nice)}</time><span class="pt"></span>
+          <span class="txt">${esc(i.text)}${i.sources ? `<small>${esc(i.sources.join(" · "))}</small>` : ""}</span>
+        </li>`).join("")}</ol></section>` : ""}
+      <p class="foot"><svg viewBox="-12 -12 24 24"><polygon fill="none" stroke="var(--brass)" stroke-width="1.2" points="${star(10, 6.2)}"/></svg>
+        ${r.quotes.found} of ${r.quotes.total} quotes checked against Saleh's original files</p>`;
+  }
+
+  let seq = 0;
+  async function load() {
+    const me = ++seq;
+    try {
+      const res = await fetch(`/api/ask?unit=${encodeURIComponent(flat)}&date=${day}`);
+      const j = await res.json();
+      if (me !== seq) return;
+      if (j.error) { $("#out").innerHTML = `<p class="err">${esc(j.error)}</p>`; return; }
+      render(j);
+    } catch (e) { $("#out").innerHTML = `<p class="err">can't reach the server. is <code>python3 web.py</code> still running?</p>`; }
+  }
+
+  $("#date").value = day;
+  $("#date").onchange = e => { if (e.target.value) { day = e.target.value; load(); } };
+  $("#saleh").onclick = () => { day = "2026-03-01"; $("#date").value = day; pick("A/304"); };
+  fetch("/api/units").then(r => r.json()).then(j => {
+    units = j.units;
+    buildMenu();
+    buildings(); load();
+    if (qs.get("open")) setTimeout(openMenu, 200);  // ?open=1 opens the flat list, handy for screenshots
+  }).catch(() => { $("#out").innerHTML = `<p class="err">can't reach the server. run <code>python3 web.py</code> first.</p>`; });
+})();
+</script>
+</body>
+</html>
