@@ -215,32 +215,37 @@ def plain(diary, door, day, r):
     # things to watch out for, in plain words
     watch = []
     for m in rp.get("mismatches", []):
-        watch.append(f"the repair on {nice(m['date'])} ({m['problem'].lower()}, {m['cost']:,} sar) was charged to {m['charged']}."
-                     f" the contract says {m['should']} should pay.")
+        watch.append(("wrong person charged",
+                      f"the repair on {nice(m['date'])} ({m['problem'].lower()}, {m['cost']:,} sar) was charged to {m['charged']}."
+                      f" the contract says {m['should']} should pay."))
     if lease and landlord not in (None, D.COMPANY) and u["building"] != "C" and handed:
         if diary.entries(door, "rent_collected_by"):
-            watch.append(f"from {nice(hday)} the rent belongs to {landlord}. but the company still takes it, and nobody"
-                         f" knows of any money given to {landlord}.")
-        watch.append(f"{tenant} should have been told in writing to pay {landlord}. nothing shows this.")
+            watch.append(("rent not passed on",
+                          f"from {nice(hday)} the rent belongs to {landlord}. but the company still takes it, and nobody"
+                          f" knows of any money given to {landlord}."))
+        watch.append(("tenant not told", f"{tenant} should have been told in writing to pay {landlord}. nothing shows this."))
         for e in diary.entries(door, "buyer_consent_to_lease"):
             if not e["data"]["written"]:
-                watch.append(f"{landlord} only said ok by word to renting the flat out. the contract needs it in writing.")
+                watch.append(("no written ok for the lease",
+                              f"{landlord} only said ok by word to renting the flat out. the contract needs it in writing."))
     for e in diary.entries(door, "occupant_consent"):
         if e["person"] == who and not e["data"]["written"]:
-            watch.append(f"{who} has no written ok from the landlord to live there.")
+            watch.append(("no written ok to live there", f"{who} has no written ok from the landlord to live there."))
     for e in diary.entries(door, "lives_there_snapshot"):
         if e["person"] != who and not lv["answer"].endswith("(assumed)"):
-            watch.append(f"fares's file still says {e['person']} lives there. it was never updated.")
+            watch.append(("fares's file is out of date", f"it still says {e['person']} lives there. it was never updated."))
     if ho and ho["rejected"]:
         bad = ", ".join(nice(k["start"]) for k, _ in ho["rejected"])
         changes = any(not same for _, same in D.sensitivity(diary, door, day))
-        watch.append(f"fares's file says the keys were handed over on {bad}. the chat says {nice(hday)}. i used {nice(hday)},"
-                     " because the chat was written on the day."
-                     + (" on this day it changes the answer, so be careful." if changes else " on this day it makes no difference."))
+        watch.append(("two different key dates",
+                      f"fares's file says the keys were handed over on {bad}. the chat says {nice(hday)}. i used {nice(hday)},"
+                      " because the chat was written on the day."
+                      + (" on this day it changes the answer, so be careful." if changes else " on this day it makes no difference.")))
     um = u["how_matched"]
     if um and um != "same area":
-        watch.append(f"brochure flat {u['brochure']} and door {door} were matched like this: {um}.")
+        watch.append(("flat number check", f"brochure flat {u['brochure']} and door {door} were matched like this: {um}."))
 
+    watch = [{"title": t, "text": x} for t, x in watch]
     return {"owner": owner, "lived": lived, "repairs": repairs, "watch": watch, "story": story(diary, door, day, ho)}
 
 
