@@ -1,0 +1,19 @@
+{
+  "key": "inspection",
+  "name": "inspection",
+  "version": 1,
+  "about": "fares walks through the flat when someone moves in or out, writes the condition of each room, takes photos, and both sides sign.",
+  "fields": [
+    {"key": "kind", "label": "type", "type": "choice", "options": ["move in", "move out"], "required": true},
+    {"key": "date", "label": "date", "type": "date", "required": true},
+    {"key": "person", "label": "person moving in or out", "type": "text", "required": true},
+    {"key": "rooms", "label": "rooms", "type": "rooms",
+     "default_rooms": ["living room", "bedroom", "kitchen", "bathroom"],
+     "conditions": ["good", "worn", "damaged", "missing"]},
+    {"key": "notes", "label": "other notes", "type": "text"}
+  ],
+  "signatures": [
+    {"role": "company", "label": "fares, for the company"},
+    {"role": "resident", "label": "the person moving in or out"}
+  ]
+}

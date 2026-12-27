@@ -1,0 +1,15 @@
+{
+  "key": "keys",
+  "name": "keys handed out",
+  "version": 1,
+  "about": "an example of a form fares could add himself, with no code: who got which keys and when.",
+  "fields": [
+    {"key": "date", "label": "date", "type": "date", "required": true},
+    {"key": "person", "label": "who got the keys", "type": "text", "required": true},
+    {"key": "count", "label": "how many keys", "type": "number", "required": true},
+    {"key": "notes", "label": "notes", "type": "text"}
+  ],
+  "signatures": [
+    {"role": "resident", "label": "the person taking the keys"}
+  ]
+}
