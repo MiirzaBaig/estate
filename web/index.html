@@ -109,13 +109,33 @@
   .rows div { display: flex; justify-content: space-between; gap: 10px; background: var(--soft); border-radius: 8px; padding: 6px 10px; font-size: 13.5px; }
   .rows span { color: var(--mute); }
   .rows b { font-weight: 600; text-align: right; }
-  details { margin-top: auto; padding-top: 12px; }
-  summary { cursor: pointer; font-size: 13px; color: var(--palm); list-style: none; }
-  summary::-webkit-details-marker { display: none; }
-  summary::after { content: " ›"; }
-  details[open] summary::after { content: " ‹"; }
-  details ul { margin: 8px 0 0; padding-left: 16px; font-size: 12.5px; color: var(--mute); }
-  details li { margin: 5px 0; }
+  /* every card keeps its "where this comes from" link on the same bottom line */
+  .ans { transition: border-color .2s, box-shadow .2s; }
+  .ans.on { border-color: var(--palm); box-shadow: var(--shadow), 0 0 0 1px var(--palm); }
+  .more { margin-top: auto; padding-top: 16px; }
+  .srcbtn { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; cursor: pointer;
+    font: inherit; font-size: 13px; color: var(--palm); text-transform: lowercase; }
+  .srcbtn svg { width: 10px; height: 10px; transition: transform .2s; }
+  .srcbtn[aria-expanded="true"] { font-weight: 600; }
+  .srcbtn[aria-expanded="true"] svg { transform: rotate(90deg); }
+  .srcbtn:hover span, .srcbtn:focus-visible span { text-decoration: underline; text-underline-offset: 3px; }
+  .srcbtn:focus-visible { outline: none; }
+
+  /* one shared panel under the cards, so opening sources never stretches the cards */
+  .srcpanel { margin-top: 16px; padding: 18px 20px 8px; animation: up .3s cubic-bezier(.2,.7,.2,1) both; }
+  .srcpanel[hidden] { display: none; }
+  .srcpanel header { display: flex; align-items: center; gap: 10px; padding: 0 0 12px; border-bottom: 1px solid var(--line); }
+  .srcpanel header svg { width: 20px; height: 20px; flex: none; }
+  .srcpanel h3 { margin: 0; font-size: 15px; font-weight: 600; }
+  .srcpanel .x { margin-left: auto; border: 1px solid var(--line); background: var(--soft); color: var(--mute); border-radius: 99px;
+    padding: 2px 11px; font: inherit; font-size: 12.5px; cursor: pointer; text-transform: lowercase; }
+  .srcpanel .x:hover { border-color: var(--palm); color: var(--palm); }
+  .srcpanel ol { list-style: none; margin: 0; padding: 0; }
+  .srcpanel li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--line);
+    font-size: 13.5px; color: var(--mute); overflow-wrap: anywhere; }
+  .srcpanel li:last-child { border-bottom: 0; }
+  .srcpanel .n { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 11.5px; font-weight: 600;
+    color: var(--palm); border: 1px solid var(--palm); font-variant-numeric: tabular-nums; }
 
   /* watch out: a calm list, one problem per row */
   .watch { margin-top: 16px; padding: 18px 20px 6px; }
@@ -334,17 +354,35 @@
   };
   const COLOR = { high: "var(--palm)", medium: "var(--brass)", low: "var(--terra)" };
   const pill = (sure, level) => `<span class="pill" style="--c:${COLOR[level]}"><i></i>${esc(sure)}</span>`;
-  const sources = list => list?.length ? `<details><summary>where this comes from</summary><ul>${list.map(s => `<li>${esc(s)}</li>`).join("")}</ul></details>` : "";
+  const ARROW = `<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3 1.5 L7 5 L3 8.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const sources = (key, list) => list?.length
+    ? `<div class="more"><button class="srcbtn" type="button" data-key="${key}" aria-expanded="false" aria-controls="srcpanel">${ARROW}<span>where this comes from</span></button></div>` : "";
+  const TITLES = { owner: "where the owner answer comes from", lived: "where the living there answer comes from", repairs: "where the repairs answer comes from" };
+  let SRC = {}, openKey = null;
+
+  function showSources(key) {
+    const panel = $("#srcpanel");
+    openKey = openKey === key ? null : key;
+    document.querySelectorAll(".srcbtn").forEach(b => b.setAttribute("aria-expanded", String(b.dataset.key === openKey)));
+    document.querySelectorAll(".ans").forEach(c => c.classList.toggle("on", c.dataset.key === openKey));
+    if (!openKey) { panel.hidden = true; return; }
+    $("#srctitle").textContent = TITLES[openKey];
+    $("#srclist").innerHTML = SRC[openKey].map((t, i) => `<li><span class="n">${i + 1}</span><span>${esc(t)}</span></li>`).join("");
+    panel.hidden = false;
+    panel.style.animation = "none"; void panel.offsetWidth; panel.style.animation = "";
+    const r = panel.getBoundingClientRect();
+    if (r.bottom > innerHeight) panel.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+  }
 
   function card(key, title, a, delay) {
     const rows = a.rows || a.extra;
-    return `<article class="card ans in" style="animation-delay:${delay}s">
+    return `<article class="card ans in" data-key="${key}" style="animation-delay:${delay}s">
       <div class="top">${ICON[key]}<span class="label">${title}</span></div>
       ${a.name ? `<div class="name serif">${esc(a.name)}</div>` : ""}
       ${pill(a.sure, a.level)}
       <p class="line">${esc(a.line)}</p>
       ${rows && rows.length ? `<div class="rows">${rows.map(r => `<div><span>${esc(r.label)}</span><b>${esc(r.who)}</b></div>`).join("")}</div>` : ""}
-      ${sources(a.sources)}
+      ${sources(key, a.sources)}
     </article>`;
   }
 
@@ -357,6 +395,8 @@
 
   function render(r) {
     const s = r.simple, u = r.unit;
+    SRC = { owner: s.owner.sources, lived: s.lived.sources, repairs: s.repairs.sources };
+    openKey = null;
     const title = u.brochure ? `flat ${u.brochure.split("-")[1]} in building ${u.building.toLowerCase()}` : `building ${u.building.toLowerCase()}, door ${u.door.split("/")[1]}`;
     const nice = iso => new Date(iso + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
     // the story, with a marker for the chosen day
@@ -372,6 +412,12 @@
         ${card("lived", "living there", s.lived, .08)}
         ${card("repairs", "pays for repairs", { ...s.repairs, name: payer(s.repairs.rows) }, .16)}
       </div>
+      <section class="card srcpanel" id="srcpanel" aria-live="polite" hidden>
+        <header><svg viewBox="0 0 24 24" fill="none" stroke="var(--palm)" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
+          <path d="M6 3 H15 L19 7 V21 H6 Z"/><path d="M15 3 V7 H19 M9 12 H16 M9 15.5 H16 M9 19 H13" stroke-linecap="round"/></svg>
+          <h3 id="srctitle"></h3><button class="x" type="button" id="srcclose">close</button></header>
+        <ol id="srclist"></ol>
+      </section>
       ${s.watch.length ? `<section class="card watch in" style="animation-delay:.24s">
         <header><svg viewBox="0 0 24 24" fill="none" stroke="var(--terra)" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3 L21.5 19.5 H2.5 Z"/><path d="M12 9.5 V13.8" stroke-linecap="round"/><circle cx="12" cy="16.6" r=".9" fill="var(--terra)" stroke="none"/></svg>
@@ -398,8 +444,19 @@
       if (me !== seq) return;
       if (j.error) { $("#out").innerHTML = `<p class="err">${esc(j.error)}</p>`; return; }
       render(j);
+      if (qs.get("src") && !load.done) { load.done = true; showSources(qs.get("src")); }  // ?src=owner opens a panel, handy for screenshots
     } catch (e) { $("#out").innerHTML = `<p class="err">can't reach the server. is <code>python3 web.py</code> still running?</p>`; }
   }
+
+  $("#out").addEventListener("click", e => {
+    const b = e.target.closest(".srcbtn");
+    if (b) return showSources(b.dataset.key);
+    if (e.target.closest("#srcclose")) {
+      const k = openKey; showSources(k);
+      document.querySelector(`.srcbtn[data-key="${k}"]`)?.focus({ preventScroll: true });
+    }
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && openKey && $("#menu").hidden) showSources(openKey); });
 
   $("#date").value = day;
   $("#date").onchange = e => { if (e.target.value) { day = e.target.value; load(); } };

@@ -1,81 +1,90 @@
-flat A-12 = door A/304, building A, question date 2026-03-01
-   matched by: same area (118 m2 in fares's file, 118 m2 in the sales file)
-   checked: agrees with 6-sale-contract.pdf (unit line)
+flat 12 in building a (door 304), on 1 mar 2026
 
-handover (keys): 2026-02-10
-   from: 5-whatsapp-chat.txt, line 6 - written by turki on the day it happened.
-   planned date in the contract: 2026-02-01. 6-sale-contract.pdf point 3: "The unit is handed over on the day the buyer receives the keys. If that is later than the planned date, the later date counts."
-   not used: 2026-02-01 from 3-property-management.xlsx, Flats row 13, because the chat says he didn't get the keys that day (5-whatsapp-chat.txt, line 5); fares copies key dates from the contract (4-interviews.pdf, fares); it is exactly the planned date in the contract
+the short answer
+   owner: dar al-nakhla (sure)
+   living there: fahd nasser (sure)
+   repairs: khalid al-harbi pays for normal repairs, dar al-nakhla pays for pipes, walls and the building itself (sure)
+
+the details, with where each part comes from
+
+how i know which flat this is
+   same area: 118 m² in fares's file, 118 m² in the sales file.
+   it also agrees with 6-sale-contract.pdf (unit line).
+
+keys handed over: 10 feb 2026
+   from: 5-whatsapp-chat.txt, line 6. written by turki on the day it happened.
+   planned date in the contract: 1 feb 2026. 6-sale-contract.pdf point 3: "the unit is handed over on the day the buyer receives the keys. if that is later than the planned date, the later date counts."
+   not used: 1 feb 2026 from 3-property-management.xlsx, flats row 13, because the chat says he didn't get the keys that day (5-whatsapp-chat.txt, line 5); fares copies key dates from the contract (4-interviews.pdf, fares); it is exactly the planned date in the contract
 
 1. who owned it
-   answer: Dar Al-Nakhla
-   how sure: high
+   answer: dar al-nakhla
+   how sure: sure
    why:
-     - 6-sale-contract.pdf point 2: "The seller remains the owner until the full price is paid and the deed is transferred to the buyer. A deposit, this contract or receiving the keys does not transfer ownership."
-     - Khalid Al-Harbi signed the contract on 2025-11-02, but a contract doesn't move ownership (6-sale-contract.pdf, top table)
-     - he only paid in full on 2026-03-14 (4-interviews.pdf, mona's list, row A-12)
-     - the deed only moved on 2026-03-15 (4-interviews.pdf, mona's list, row A-12)
+     - 6-sale-contract.pdf point 2: "the seller remains the owner until the full price is paid and the deed is transferred to the buyer. a deposit, this contract or receiving the keys does not transfer ownership."
+     - khalid al-harbi signed the contract on 2 nov 2025, but a contract doesn't move ownership (6-sale-contract.pdf, top table)
+     - he only paid in full on 14 mar 2026 (4-interviews.pdf, mona's list, row a-12)
+     - the deed only moved on 15 mar 2026 (4-interviews.pdf, mona's list, row a-12)
      - the only way this answer is wrong is if the deed moved before this date. no file says that, and any mistake in mona's payment records (like the shared phone) would make the deed later, not earlier.
-   other files:
-     - in practice Khalid Al-Harbi had the flat: keys on 2026-02-10 (see handover below)
-     - sales file: Khalid Al-Harbi marked sold on 2025-10-12 (2-sales-units.xlsx, Units row 14). that is the deposit, not ownership.
-     - fares's file: owner Khaled Alharbi (3-property-management.xlsx, Flats row 13). fares counts the buyer as owner from the keys.
+   what the other files say:
+     - in practice khalid al-harbi had the flat: keys on 10 feb 2026 (see keys handed over, above)
+     - sales file: khalid al-harbi marked sold on 12 oct 2025 (2-sales-units.xlsx, units row 14). that is the deposit, not ownership.
+     - fares's file: owner khaled alharbi (3-property-management.xlsx, flats row 13). fares counts the buyer as owner from the keys.
 
 2. who lived in it
-   answer: Fahd Nasser
-   how sure: high
+   answer: fahd nasser
+   how sure: sure
    why:
-     - 2026-01-01: Sami Nasser moved in (5-whatsapp-chat.txt, line 1) - assumed he moved in on the day the lease started. nothing says the exact day.
-     - 2026-02-20: Sami Nasser moved out (5-whatsapp-chat.txt, line 8) - the message is from sunday 22 feb, so "friday" is read as 20 feb.
-     - 2026-02-22: Fahd Nasser moved in (5-whatsapp-chat.txt, line 8)
-     - 2026-02-26: Fahd Nasser reported a repair, so he was there (3-property-management.xlsx, Repairs row 4)
-     - last sign of him there: 2026-02-26. nothing in the files says he left after that.
-   other files:
-     - fares's file says Sami Nasser lives there (3-property-management.xlsx, Flats row 13). not used: it has no date, and the chat shows the change on 22 feb that the file never got.
-   not known / problems:
-     - Fahd Nasser has no written ok from the landlord, which the lease needs: 7-lease.pdf point 1: "Nobody else may take it over or live there in the tenant's place without the landlord's written consent." (extra/saleh-answers.txt, answer 3)
+     - 1 jan 2026: sami nasser moved in (5-whatsapp-chat.txt, line 1). assumed he moved in on the day the lease started. nothing says the exact day.
+     - 20 feb 2026: sami nasser moved out (5-whatsapp-chat.txt, line 8). the message is from sunday 22 feb, so "friday" is read as 20 feb.
+     - 22 feb 2026: fahd nasser moved in (5-whatsapp-chat.txt, line 8)
+     - 26 feb 2026: fahd nasser reported a repair, so he was there (3-property-management.xlsx, repairs row 4)
+     - last sign of him there: 26 feb 2026. nothing in the files says he left after that.
+   what the other files say:
+     - fares's file says sami nasser lives there (3-property-management.xlsx, flats row 13). not used: it has no date, and the chat shows the change on 22 feb that the file never got.
+   problems:
+     - fahd nasser has no written ok from the landlord, which the lease needs: 7-lease.pdf point 1: "nobody else may take it over or live there in the tenant's place without the landlord's written consent." (extra/saleh-answers.txt, answer 3)
 
-   the lease (who is the tenant on paper)
-      answer: Sami Nasser
-      how sure: high
+   name on the lease
+      answer: sami nasser
+      how sure: sure
       why:
-        - lease 2026-01-01 to 2026-12-31, tenant Sami Nasser (7-lease.pdf, top table)
-        - fares's file agrees (3-property-management.xlsx, Flats row 13)
-        - 7-lease.pdf point 4: "The tenant remains responsible for the rent until the lease ends or both sides end it in writing."
+        - lease 1 jan 2026 to 31 dec 2026, tenant sami nasser (7-lease.pdf, top table)
+        - fares's file agrees (3-property-management.xlsx, flats row 13)
+        - 7-lease.pdf point 4: "the tenant remains responsible for the rent until the lease ends or both sides end it in writing."
 
-   the landlord (who the tenant deals with)
-      answer: Khalid Al-Harbi
-      how sure: medium
+   landlord (the person the tenant deals with)
+      answer: khalid al-harbi
+      how sure: fairly sure
       why:
-        - 6-sale-contract.pdf point 4: "On handover the lease passes to the buyer, who becomes the landlord, and rent from that day belongs to the buyer."
-        - 7-lease.pdf point 3: "If the landlord changes, this lease continues with the new landlord on the same terms. The tenant must be told in writing where to pay the rent."
-        - handover was on 2026-02-10
+        - 6-sale-contract.pdf point 4: "on handover the lease passes to the buyer, who becomes the landlord, and rent from that day belongs to the buyer."
+        - 7-lease.pdf point 3: "if the landlord changes, this lease continues with the new landlord on the same terms. the tenant must be told in writing where to pay the rent."
+        - handover was on 10 feb 2026
       rent:
-        - but Dar Al-Nakhla still collects the rent (4-interviews.pdf, fares)
-        - and nobody knows of any rent passed on to Khalid Al-Harbi (extra/saleh-answers.txt, answer 2)
-        - so the company owes Khalid Al-Harbi the rent from 2026-02-10: about 2,714 for the rest of that month (19 of 28 days, my own day-by-day split), then 4,000 a month.
-      not known / problems:
-        - the contract needs the buyer's written ok to rent before handover: 6-sale-contract.pdf point 4: "The seller may rent the unit out before handover with the buyer's written consent." we only have "he agreed" in the chat (5-whatsapp-chat.txt, lines 1-4). only turki's word. saleh's reply: "Nobody has a paper." so i can't be sure the lease binds him. that's why this is only medium.
-        - the lease says the tenant must be told in writing where to pay: 7-lease.pdf point 3: "If the landlord changes, this lease continues with the new landlord on the same terms. The tenant must be told in writing where to pay the rent." no file shows that this happened.
+        - but dar al-nakhla still collects the rent (4-interviews.pdf, fares)
+        - and nobody knows of any rent passed on to khalid al-harbi (extra/saleh-answers.txt, answer 2)
+        - so the company owes khalid al-harbi the rent from 10 feb 2026: about 2,714 for the rest of that month (19 of 28 days, my own day-by-day split), then 4,000 a month.
+      problems:
+        - the contract needs the buyer's written ok to rent before handover: 6-sale-contract.pdf point 4: "the seller may rent the unit out before handover with the buyer's written consent." we only have "he agreed" in the chat (5-whatsapp-chat.txt, lines 1-4). only turki's word. saleh's reply: "nobody has a paper." so i can't be sure the lease binds him. that's why this is only fairly sure.
+        - the lease says the tenant must be told in writing where to pay: 7-lease.pdf point 3: "if the landlord changes, this lease continues with the new landlord on the same terms. the tenant must be told in writing where to pay the rent." no file shows that this happened.
 
 3. who was responsible for repairs
    answer:
-     - ordinary repairs and upkeep: Khalid Al-Harbi
-     - structure, waterproofing, pipes and wiring inside walls/floors/ceilings: Dar Al-Nakhla
-     - damage caused by the tenant or anyone living there: the tenant on the lease (Sami Nasser)
-   how sure: high
+     - normal repairs: khalid al-harbi
+     - pipes, walls and the building itself: dar al-nakhla
+     - damage by the person living there: the tenant on the lease (sami nasser)
+   how sure: sure
    why:
-     - 6-sale-contract.pdf point 5: "From handover the buyer is responsible for ordinary repairs and maintenance."
-     - 6-sale-contract.pdf point 5: "For one year from handover the seller remains responsible for the structure, waterproofing, and pipes and wiring inside walls, floors and ceilings."
-     - handover was 2026-02-10, so the company covers pipes and structure until 2027-02-10
-     - 7-lease.pdf point 2: "The landlord pays for repairs. The tenant pays for damage caused by the tenant or anyone living in the flat." (the landlord is Khalid Al-Harbi since handover)
+     - 6-sale-contract.pdf point 5: "from handover the buyer is responsible for ordinary repairs and maintenance."
+     - 6-sale-contract.pdf point 5: "for one year from handover the seller remains responsible for the structure, waterproofing, and pipes and wiring inside walls, floors and ceilings."
+     - handover was 10 feb 2026, so the company covers pipes and structure until 10 feb 2027
+     - 7-lease.pdf point 2: "the landlord pays for repairs. the tenant pays for damage caused by the tenant or anyone living in the flat." (the landlord is khalid al-harbi since handover)
    repairs on this flat:
-     - 2026-02-26: "Leak in the bathroom, pipe inside the wall", 3,200 sar, charged to Khaled Alharbi (3-property-management.xlsx, Repairs row 4). it's a pipe inside the wall (5-whatsapp-chat.txt, line 10), so by the contract Dar Al-Nakhla pays.  -> WRONG PERSON CHARGED.
-     -    why it was charged that way: saleh said send it to the owner (5-whatsapp-chat.txt, lines 11-14)
+     - 26 feb 2026: "leak in the bathroom, pipe inside the wall", 3,200 sar, charged to khaled alharbi (3-property-management.xlsx, repairs row 4). it's a pipe inside the wall (5-whatsapp-chat.txt, line 10), so by the contract dar al-nakhla pays. the wrong person was charged.
+     - why it was charged that way: saleh said send it to the owner (5-whatsapp-chat.txt, lines 11-14)
 
 would the answer change if the other key date were true?
-   keys on 2026-02-01: same answers
-   keys on 2026-02-10: same answers
+   keys on 1 feb 2026: same answers
+   keys on 10 feb 2026: same answers
    so the disputed key date doesn't matter for this question date.
 
 quotes checked against the files: 41 of 41 found

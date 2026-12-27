@@ -11,6 +11,8 @@ only the python standard library is used. pdftotext (poppler) is used to check
 quotes in the pdfs. if it is missing, those quotes are marked "not checked".
 """
 import argparse
+import contextlib
+import io
 import datetime as dt
 import json
 import re
@@ -32,6 +34,7 @@ EXPORT_DATE = dt.date(2026, 6, 30)  # 1-start-here.pdf: both files "exported 30 
 # this is the rule from my step 1 write-up.
 RANK = {"signed_document": 1, "accounts": 2, "chat": 3, "spreadsheet": 4, "interview": 5, "owner_reply": 5}
 LEVELS = ["low", "medium", "high"]
+SURE = {"high": "sure", "medium": "fairly sure", "low": "not sure"}
 
 
 # ---------------------------------------------------------------- reading files
@@ -428,9 +431,10 @@ def who_owned(diary, door, day, ho):
                 "other files": []}
     if not sale and (pm_owner or diary.entries(door, "marked_sold")):
         return {"answer": "not known from what i loaded", "sure": "low",
-                "why": ["i only typed in the contract, lease and mona's facts for A-12.",
+                "why": ["i only typed in the contract, lease and mona's facts for flat 12 in building a.",
                         "for this flat there are only the spreadsheets, and neither of them tracks ownership."],
-                "other files": [f"{e['kind']}: {e['person']} ({cite(e)})" for e in pm_owner + diary.entries(door, "marked_sold")]}
+                "other files": [f"fares's file lists {e['person']} as the owner ({cite(e)})" for e in pm_owner]
+                               + [f"the sales file marked it sold to {e['person']} on {e['start']} ({cite(e)})" for e in diary.entries(door, "marked_sold")]}
     if sale and deed and paid:
         owner, conf = sale["person"], lowest(deed[0]["confidence"], paid[0]["confidence"])
         why += [f"paid in full on {paid[0]['start']} ({cite(paid[0])})", f"deed transferred on {deed[0]['start']} ({cite(deed[0])})"]
@@ -449,7 +453,7 @@ def who_owned(diary, door, day, ho):
         why.append("the only way this answer is wrong is if the deed moved before this date. no file says that,"
                    " and any mistake in mona's payment records (like the shared phone) would make the deed later, not earlier.")
     if ho and ho["day"] and ho["day"] <= day and owner == COMPANY:
-        others.append(f"in practice {sale['person']} had the flat: keys on {ho['day']} (see handover below)")
+        others.append(f"in practice {sale['person']} had the flat: keys on {ho['day']} (see keys handed over, above)")
     for e in diary.entries(door, "marked_sold"):
         others.append(f"sales file: {e['person']} marked sold on {e['start']} ({cite(e)}). that is the deposit, not ownership.")
     for e in diary.entries(door, "owner_in_fares_file"):
@@ -554,7 +558,7 @@ def who_pays_repairs(diary, door, day, ho, tenant):
                             "the agreement itself is not in the files."]}
         if diary.entries(door, "owner_in_fares_file") or diary.entries(door, "marked_sold"):
             return {"answer": "not known from what i loaded", "sure": "low",
-                    "why": ["this flat has a buyer, but i only typed in the contract facts for A-12, so i don't know the handover."]}
+                    "why": ["this flat has a buyer, but i only typed in the contract facts for flat 12 in building a, so i don't know when the keys were handed over."]}
         return {"answer": f"{COMPANY} (not sold)", "sure": "medium", "why": ["no sale in any file, so the company still owns it and pays"]}
     hday = ho["day"]
     buyer = ho["sale"]["person"]
@@ -593,7 +597,7 @@ def who_pays_repairs(diary, door, day, ho, tenant):
                                "charged": charged, "should": should})
         for e in diary.entries(door, "repair_decision"):
             if e["start"] == r["start"]:
-                checks.append(f"   why it was charged that way: saleh said send it to the owner ({cite(e)})")
+                checks.append(f"why it was charged that way: saleh said send it to the owner ({cite(e)})")
     return {"answer": answer, "sure": "high", "why": why, "repairs on this flat": checks, "mismatches": mismatches}
 
 
@@ -641,30 +645,81 @@ def show(title, block, indent="   "):
 
 
 def report(diary, ref, day):
+    """print the answer in plain words: small letters, normal dates, a short answer first."""
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        _report(diary, ref, day)
+    print(plain_words(buf.getvalue()), end="")
+
+
+PLAIN = [
+    ("how sure: high", "how sure: sure"), ("how sure: medium", "how sure: fairly sure"), ("how sure: low", "how sure: not sure"),
+    ("   other files:", "   what the other files say:"), ("      other files:", "      what the other files say:"),
+    ("not known / problems:", "problems:"),
+    ("ordinary repairs and upkeep", "normal repairs"),
+    ("structure, waterproofing, pipes and wiring inside walls/floors/ceilings", "pipes, walls and the building itself"),
+    ("damage caused by the tenant or anyone living there", "damage by the person living there"),
+    ("  -> wrong person charged.", " the wrong person was charged."),
+    ("that's why this is only medium.", "that's why this is only fairly sure."),
+    ("answers change", "the answer changes"),
+    (" m2 ", " m² "),
+]
+
+
+def plain_words(text):
+    text = text.lower()
+    text = re.sub(r"\b(\d{4})-(\d{2})-(\d{2})\b",
+                  lambda m: f"{int(m.group(3))} {dt.date(int(m.group(1)), int(m.group(2)), 1).strftime('%b').lower()} {m.group(1)}", text)
+    for a, b in PLAIN:
+        text = text.replace(a, b)
+    return text
+
+
+def _report(diary, ref, day):
     door = diary.door(ref)
     u = diary.db.execute("select * from unit where door=?", (door,)).fetchone()
-    print(f"flat {u['brochure'] or '(no brochure number)'} = door {door}, building {u['building']}, question date {day}")
+    name = f"flat {u['brochure'].split('-')[1]} in building {u['building']} (door {door.split('/')[1]})" if u["brochure"] \
+        else f"building {u['building']}, door {door.split('/')[1]}"
+    print(f"{name}, on {day}")
+    res = ask(diary, door, day)
+    rep = res["repairs"]["answer"]
+    print("\nthe short answer")
+    print(f"   owner: {res['owner']['answer']} ({SURE[res['owner']['sure']]})")
+    lived = res["lived"]["answer"].replace(" (assumed)", ", assumed from the lease")
+    print(f"   living there: {lived} ({SURE[res['lived']['sure']]})")
+    sure = SURE[res["repairs"]["sure"]]
+    if isinstance(rep, dict):
+        normal = rep["ordinary repairs and upkeep"]
+        walls = rep["structure, waterproofing, pipes and wiring inside walls/floors/ceilings"]
+        if normal == walls:
+            print(f"   repairs: {normal} pays for all repairs ({sure})")
+        else:
+            print(f"   repairs: {normal} pays for normal repairs, {walls} pays for pipes, walls and the building itself ({sure})")
+    else:
+        print(f"   repairs: {rep.split(' (')[0]} ({sure})")
+    print("\nthe details, with where each part comes from")
     if u["brochure"]:
-        print(f"   matched by: {u['how_matched']} ({u['area']:g} m2 in fares's file, {u['brochure_area']:g} m2 in the sales file)")
+        print(f"\nhow i know which flat this is")
+        print(f"   {u['how_matched']}: {u['area']:g} m2 in fares's file, {u['brochure_area']:g} m2 in the sales file.")
         for b, dr, how in diary.checks["matching"]:
             if dr == door and "agrees" in how.lower():
-                print(f"   checked: {how}")
+                print(f"   it also {how}.")
     if u["building"] == "C":
         print("   building c belongs to mansour al-dosari. we only manage it. this tool only has rules for a and b.")
     res = ask(diary, door, day)
     ho = res["handover"]
     if ho:
-        print(f"\nhandover (keys): {ho['day'] or 'not yet'}")
+        print(f"\nkeys handed over: {ho['day'] or 'not yet'}")
         if ho["best"]:
-            print(f"   from: {cite(ho['best'])}{' - ' + ho['best']['note'] if ho['best']['note'] else ''}")
+            print(f"   from: {cite(ho['best'])}{'. ' + ho['best']['note'] if ho['best']['note'] else ''}")
         print(f"   planned date in the contract: {ho['planned']}. {clause(diary, 'contract-3')}")
         for k, why in ho["rejected"]:
             print(f"   not used: {k['start']} from {cite(k)}, because " + "; ".join(why))
     show("1. who owned it", res["owner"])
     show("2. who lived in it", res["lived"])
     if res["lease"]:
-        show("   the lease (who is the tenant on paper)", res["lease"]["tenant"], "      ")
-        show("   the landlord (who the tenant deals with)", res["lease"]["landlord"], "      ")
+        show("   name on the lease", res["lease"]["tenant"], "      ")
+        show("   landlord (the person the tenant deals with)", res["lease"]["landlord"], "      ")
     show("3. who was responsible for repairs", res["repairs"])
     sens = sensitivity(diary, door, day)
     if len(sens) > 1:
