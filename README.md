@@ -37,6 +37,12 @@ to answer a question for a day, the tool reads the diary up to that day and foll
   <img src="docs/screenshot.png" alt="the web page showing flat 12 in building a on 1 march 2026" width="820">
 </p>
 
+the web page shows three things for the flat and day you pick:
+
+- **three answers:** the owner, who lives there, and who pays for repairs, each with how sure it is and where it came from.
+- **watch out:** a short numbered list of problems found in the files, like a repair charged to the wrong person.
+- **what happened:** everything that happened to the flat, in date order.
+
 ## how to run it
 
 you only need python 3. nothing to install.
